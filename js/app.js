@@ -91,7 +91,7 @@
   /* ------------------------------------------------ shared UI */
   function header(active = "") {
     const userLabel = state.user ? (state.profile?.display_name || state.user.displayName || "حساب من") : "ورود | ثبت‌نام";
-    return `<div class="top-strip">جشنواره کالای دیجیتال A-Shop؛ ارسال رایگان سفارش‌های بالای ${money(CFG.freeShippingThreshold || 2000000)} <a href="#/catalog?discount=1">مشاهده تخفیف‌ها</a></div>
+    return `<div class="top-strip"><span class="top-long">جشنواره کالای دیجیتال A-Shop؛ ارسال رایگان سفارش‌های بالای ${money(CFG.freeShippingThreshold || 2000000)} <a href="#/catalog?discount=1">مشاهده تخفیف‌ها</a></span><span class="top-short">جشنواره A-Shop؛ ارسال رایگان بالای ۲ میلیون تومان</span></div>
     <header class="site-header"><div class="container">
       <div class="header-main">
         <a class="logo" href="#/" aria-label="A-Shop"><span class="logo-mark">A</span>
@@ -282,7 +282,7 @@
     const related = state.products.filter(x=>x.category===p.category && x.id!==p.id).slice(0,10);
     const reviews = reviewsFor(p);
     const fav = state.favorites.includes(p.id), inCompare = state.compare.includes(p.id);
-    return `${header()}<main class="container">
+    return `${header()}<main class="container product-page">
       <div class="breadcrumbs"><a href="#/">A-Shop</a> / <a href="#/catalog?cat=${p.category}">${esc(p.categoryName)}</a> / ${esc(p.name)}</div>
       <div class="product-layout">
         <section class="panel"><div class="gallery-main" id="gallery-main">${visual(p,state.galleryIndex)}</div>
