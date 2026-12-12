@@ -97,7 +97,7 @@
         <a class="logo" href="#/" aria-label="A-Shop"><span class="logo-mark">A</span>
           <span><span class="logo-text"><b>A</b>-Shop</span><span class="logo-sub">فروشگاه کالای دیجیتال</span></span></a>
         <div class="search-wrap"><form class="search-box" id="search-form">${icon("search")}
-          <input id="search-input" autocomplete="off" placeholder="جستجو در A-Shop؛ مثلاً آیفون، هدفون سونی، لپ‌تاپ گیمینگ" value="${esc(state.catalog.q)}">
+          <input id="search-input" autocomplete="off" placeholder="جستجوی کالا، برند یا مدل" value="${esc(state.catalog.q)}">
         </form><div id="search-suggest"></div></div>
         <div class="header-actions">
           <a class="btn" href="${state.user ? "#/account" : "#/auth"}">${icon("user")}<span>${esc(userLabel)}</span></a>
@@ -311,7 +311,7 @@
           <div class="buy-row"><span>موجودی</span><b class="${p.stock<=5?"stock-low":""}">${p.stock>0?faNum(p.stock)+" عدد":"ناموجود"}</b></div>
           <div class="buy-row"><span>ارسال</span><b>سریع به سراسر ایران</b></div>
           <div class="buy-row"><span>پرداخت</span><b>هنگام تحویل یا تماس فروشگاه</b></div>
-          <div style="margin:18px 0">${p.discount?`<span class="discount">٪${faNum(p.discount)}</span> <span class="old-price">${faNum(p.oldPrice)}</span>`:""}
+          <div class="buy-price">${p.discount?`<span class="discount">٪${faNum(p.discount)}</span><span class="old-price">${faNum(p.oldPrice)}</span>`:""}
             <div class="price" style="font-size:24px">${faNum(p.price)} <small>تومان</small></div></div>
           <button class="btn btn-primary btn-block" data-action="add-cart" data-id="${p.id}" ${p.stock===0?"disabled":""}>
             ${p.stock===0?"ناموجود":"افزودن به سبد خرید"}</button>
