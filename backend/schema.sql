@@ -353,3 +353,18 @@ grant execute on function public.is_admin() to anon, authenticated;
 
 -- Make an existing Auth user admin (run manually after creating the admin user):
 -- update public.profiles set role='admin' where email='admin@a-shop.ir';
+
+-- ---------------------------------------------------------------- grants
+-- RLS policies decide which rows are visible; table grants decide whether the
+-- anon/authenticated API roles may touch the table at all. Arianet does not
+-- grant these automatically, so they must be explicit.
+grant usage on schema public to anon, authenticated;
+grant select on public.categories, public.brands, public.products,
+  public.coupons, public.reviews, public.questions, public.banners
+  to anon, authenticated;
+grant select, insert, update, delete on public.categories, public.brands,
+  public.products, public.coupons, public.banners, public.profiles,
+  public.addresses, public.cart_items, public.favorites, public.reviews,
+  public.questions to authenticated;
+grant select, update on public.orders to authenticated;
+grant select on public.order_items to authenticated;
