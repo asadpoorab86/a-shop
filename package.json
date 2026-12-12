@@ -1,0 +1,13 @@
+{
+  "description": "A-Shop — Persian digital-goods store (plain HTML/CSS/JS) with Arianet BaaS backend. GitHub Pages serves the repo root; npm run build produces dist/ for Arianet Git deploy.",
+  "engines": {
+    "node": ">=18"
+  },
+  "name": "a-shop",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  },
+  "type": "module",
+  "version": "1.0.0"
+}

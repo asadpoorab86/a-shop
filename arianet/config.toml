@@ -1,0 +1,21 @@
+# Arianet BaaS project settings for A-Shop.
+# Applied automatically on Arianet Git deploy (only differences are applied).
+# Accepted keys are limited by Arianet; unknown keys fail the deploy
+# (invalid_config). Never put secrets in this file.
+
+project_id = "mdqvzuecofbqrvex4wmj"
+
+[auth]
+# The assignment site lives on GitHub Pages; Arianet may also publish a
+# duplicate static site, but this URL stays the canonical one for Auth.
+site_url = "https://asadpoorab86.github.io/a-shop/"
+redirect_urls = [
+  "https://asadpoorab86.github.io/a-shop/",
+  "https://asadpoorab86.github.io/a-shop/*",
+  "http://localhost:8000/",
+  "http://localhost:8000/*",
+]
+email_enabled = true
+phone_enabled = true
+anonymous_enabled = false
+disable_signup = false
