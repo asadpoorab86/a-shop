@@ -27,6 +27,7 @@
   };
   if (state.demoUser) state.user = state.demoUser;
 
+
   const ICONS = {
     search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
     cart: '<circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.4 12.2a1.5 1.5 0 0 0 1.5 1.2h7.9a1.5 1.5 0 0 0 1.5-1.2L20 7H6"/>',
@@ -46,8 +47,20 @@
     check: '<path d="m4 12.5 5 5L20 6.5"/>',
     box: '<path d="m12 3 9 5v8l-9 5-9-5V8Z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
     card: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>',
-    star: '<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.7l-5.4 2.9 1.1-6L3.2 9.4l6.1-.8Z"/>'
+    star: '<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.7l-5.4 2.9 1.1-6L3.2 9.4l6.1-.8Z"/>',
+    chevron: '<path d="m14.5 5.5-6.5 6.5 6.5 6.5"/>',
+    arrow: '<path d="M20 12H5m6-7-7 7 7 7"/>',
+    tag: '<path d="M3.5 12.5v-9h9L21 12l-8.5 8.5Z"/><circle cx="8" cy="8" r="1.6"/>',
+    store: '<path d="M4 9.5 5.6 4h12.8L20 9.5a3.4 3.4 0 0 1-6.7.8 3.4 3.4 0 0 1-6.6 0A3.4 3.4 0 0 1 4 9.5Z"/><path d="M5.5 13.5V20h13v-6.5M9.5 20v-4.5h5V20"/>',
+    wallet: '<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M16.5 15h.01"/>',
+    flame: '<path d="M12 3c.8 3.2-1 4.9-2.4 6.4C8.2 11 7 12.3 7 14.5A5 5 0 0 0 17 14.5c0-2-1-3.6-2-5-.4 1-1 1.7-2 2.2.3-2.9-.2-6-1-8.7Z"/>',
+    chart: '<path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/>',
+    trash: '<path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/>'
   };
+
   const icon = (name, cls = "icon") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ""}</svg>`;
 
   function toast(msg, type = "") {
@@ -67,7 +80,54 @@
     store.set("ashop_addresses", state.addresses); store.set("ashop_coupon", state.coupon);
   }
 
-  /* ------------------------------------------------ product visuals (local SVG) */
+
+  /* ------------------------------------------------ product visuals (local photos + SVG fallback) */
+  /* Representative local photos (assets/img/MANIFEST.md); keyed by product id so
+     the same mapping applies when the catalog is replaced from the backend. */
+  const PRODUCT_IMG = {
+    "apple-iphone-16-pro-max":"mobile-iphone-back.webp","apple-iphone-16":"mobile-phone-hand.webp",
+    "samsung-galaxy-s25-ultra":"mobile-android-front.webp","google-pixel-9-pro":"mobile-android-front.webp",
+    "xiaomi-15-pro":"mobile-phone-dark.webp","honor-magic7-pro":"mobile-phone-dark.webp",
+    "nothing-phone-3a-pro":"mobile-phone-dark.webp","samsung-galaxy-a56-5g":"mobile-phone-minimal.webp",
+    "xiaomi-redmi-note-14-pro":"mobile-phone-minimal.webp","apple-ipad-air-m3-11":"mobile-tablet-pencil.webp",
+    "samsung-galaxy-tab-s10-plus":"mobile-tablets-colorful.webp","xiaomi-pad-7-pro":"mobile-tablets-colorful.webp",
+    "apple-macbook-air-m3-13":"laptop-macbook-desk.webp","apple-macbook-pro-m4-14":"laptop-macbook-purple.webp",
+    "samsung-galaxy-book5-pro":"laptop-ultrabook-white.webp","asus-vivobook-15":"laptop-ultrabook-white.webp",
+    "microsoft-surface-laptop-7":"laptop-ultrabook-window.webp","lenovo-ideapad-slim-3":"laptop-ultrabook-window.webp",
+    "dell-xps-14":"laptop-windows-grey.webp","asus-rog-zephyrus-g14":"laptop-rgb.webp",
+    "lenovo-legion-pro-5":"laptop-rgb.webp","hp-victus-15":"laptop-dark-glow.webp",
+    "msi-katana-15":"laptop-dark-glow.webp","acer-nitro-v-15":"laptop-dark-glow.webp",
+    "sennheiser-momentum-4":"audio-headphones-yellow.webp","edifier-w820nb-plus":"audio-headphones-yellow.webp",
+    "sony-wh-1000xm5":"audio-headphones-desk.webp","bose-quietcomfort-ultra":"audio-headphones-desk.webp",
+    "apple-airpods-pro-2-usb-c":"audio-earbuds-airpods.webp","sony-wf-1000xm5":"audio-earbuds-black.webp",
+    "anker-soundcore-liberty-4-nc":"audio-earbuds-black.webp","samsung-galaxy-buds3-pro":"audio-earbuds-cases.webp",
+    "xiaomi-redmi-buds-6-pro":"audio-earbuds-cases.webp","jbl-charge-6":"audio-speaker-portable.webp",
+    "jbl-flip-7":"audio-speaker-portable.webp","marshall-emberton-iii":"audio-speaker-bookshelf.webp",
+    "apple-watch-series-10-46mm":"watch-black-product.webp","samsung-galaxy-watch7-44mm":"watch-black-product.webp",
+    "apple-watch-ultra-2":"watch-apps.webp","garmin-forerunner-265":"watch-wrist-dark.webp",
+    "huawei-watch-gt-5-pro":"watch-wrist-dark.webp","xiaomi-watch-s4":"watch-wrist-white.webp",
+    "samsung-galaxy-watch-ultra":"watch-black-box.webp","xiaomi-smart-band-9-pro":"watch-black-box.webp",
+    "amazfit-gtr-4":"watch-yellow-strap.webp","honor-watch-5":"watch-yellow-strap.webp",
+    "sony-playstation-5-slim":"gaming-ps5.webp","microsoft-xbox-series-x":"gaming-xbox.webp",
+    "nintendo-switch-oled":"gaming-switch.webp","valve-steam-deck-oled":"gaming-steam-deck.webp",
+    "asus-rog-ally-x":"gaming-steam-deck.webp","sony-dualsense-edge":"gaming-controller.webp",
+    "logitech-g915-tkl":"gaming-keyboard.webp","razer-blackshark-v2-pro":"gaming-headset.webp",
+    "razer-kraken-v4-pro":"gaming-headset.webp","logitech-g-pro-x-superlight-2":"gaming-mouse.webp",
+    "canon-eos-r6-mark-ii":"camera-canon-white.webp","sony-alpha-7-iv":"camera-sony-dark.webp",
+    "nikon-z6iii":"camera-lens-close.webp","fujifilm-x-t5":"camera-lens-close.webp",
+    "canon-powershot-g7-x-mark-iii":"camera-canon-orange.webp","dji-mini-4-pro":"camera-drone.webp",
+    "gopro-hero13-black":"camera-gopro.webp","dji-osmo-pocket-3":"camera-osmo-pocket.webp",
+    "anker-powercore-20000-pd":"accessory-powerbank.webp","apple-magsafe-charger-25w":"accessory-magsafe.webp",
+    "samsung-45w-travel-adapter":"accessory-charger.webp","baseus-gan-65w-charger":"accessory-charger.webp",
+    "logitech-mx-master-3s":"accessory-mouse.webp","sandisk-extreme-pro-1tb-ssd":"accessory-ssd.webp",
+    "ugreen-usb-c-hub-7-in-1":"accessory-usb-hub.webp","spigen-magsafe-wallet":"accessory-wallet.webp"
+  };
+  const CATEGORY_IMG = {
+    mobile:"mobile-phone-hand.webp", laptop:"laptop-macbook-desk.webp",
+    audio:"audio-headphones-yellow.webp", watch:"watch-black-product.webp",
+    gaming:"gaming-ps5.webp", camera:"camera-canon-white.webp", accessory:"accessory-mouse.webp"
+  };
+  const imgSrc = (file) => "assets/img/" + file;
   function deviceShape(type, hue, label) {
     const c1 = `hsl(${hue} 82% 52%)`, c2 = `hsl(${(hue + 55) % 360} 85% 42%)`;
     const common = `<defs><linearGradient id="g${hue}" x1="0" y1="0" x2="1" y2="1">
@@ -82,138 +142,221 @@
     else if (type === "console") body = `<path d="M92 150c-28 0-48 58-38 88 6 18 28 18 44 2l24-24h156l24 24c16 16 38 16 44-2 10-30-10-88-38-88Z" fill="#202633"/><circle cx="145" cy="178" r="17" fill="url(#g${hue})"/><circle cx="255" cy="160" r="10" fill="#ff4d6d"/><circle cx="282" cy="182" r="10" fill="#ffd166"/><circle cx="228" cy="182" r="10" fill="#38bdf8"/><rect x="184" y="156" width="34" height="10" rx="5" fill="#596579"/>`;
     else if (type === "camera") body = `<rect x="72" y="104" width="256" height="150" rx="24" fill="#202633"/><path d="M150 104l28-34h58l24 34Z" fill="#2b3242"/><circle cx="200" cy="178" r="58" fill="#111722"/><circle cx="200" cy="178" r="42" fill="url(#g${hue})"/><circle cx="200" cy="178" r="18" fill="#0b1220"/><circle cx="292" cy="128" r="9" fill="#ff4d6d"/>`;
     else body = `<rect x="112" y="92" width="176" height="150" rx="30" fill="url(#g${hue})"/><circle cx="200" cy="151" r="34" fill="rgba(255,255,255,.9)"/><path d="M200 132v38M181 151h38" stroke="${c2}" stroke-width="11" stroke-linecap="round"/><rect x="156" y="212" width="88" height="10" rx="5" fill="rgba(255,255,255,.75)"/>`;
-    return `<svg viewBox="0 0 400 328" role="img" aria-label="${esc(label)}">${common}${body}
+    return `<svg viewBox="0 0 400 328" role="img" aria-label="${esc(label)}" preserveAspectRatio="xMidYMid slice">${common}${body}
       <text x="200" y="308" text-anchor="middle" font-size="17" font-weight="800" fill="#394355" font-family="Tahoma">${esc(label)}</text></svg>`;
   }
-  const visual = (p, variant = 0) => deviceShape(p.visual, (p.hue + variant * 38) % 360,
-    variant === 0 ? p.brand : variant === 1 ? "نمای نزدیک" : variant === 2 ? "جزئیات محصول" : "بسته‌بندی A-Shop");
+  /* Photo with the generated SVG underneath: if the file ever fails to load the
+     img removes itself and the illustration shows through. Variant 0 is the
+     product's own photo; variants 1..3 borrow other same-category photos. */
+  const visual = (p, variant = 0) => {
+    let file = PRODUCT_IMG[p.id] || CATEGORY_IMG[p.category] || "";
+    if (variant > 0) {
+      const pool = [...new Set(state.products.filter(x => x.category === p.category)
+        .map(x => PRODUCT_IMG[x.id]).filter(f => f && f !== file))];
+      if (pool.length) file = pool[(variant - 1) % pool.length];
+    }
+    const label = variant === 0 ? p.brand : variant === 1 ? "نمای نزدیک" : variant === 2 ? "جزئیات محصول" : "بسته‌بندی A-Shop";
+    const svg = deviceShape(p.visual, (p.hue + variant * 38) % 360, label);
+    if (!file) return `<span class="ph"><span class="ph-fallback">${svg}</span></span>`;
+    return `<span class="ph"><span class="ph-fallback">${svg}</span>` +
+      `<img src="${imgSrc(file)}" alt="${esc(p.name)}" loading="lazy" decoding="async" onerror="this.remove()"></span>`;
+  };
+  const photo = (file, alt, cls = "") =>
+    `<img class="${cls}" src="${imgSrc(file)}" alt="${esc(alt)}" loading="lazy" decoding="async" onerror="this.remove()">`;
 
   /* ------------------------------------------------ shared UI */
+
   function header(active = "") {
     const userLabel = state.user ? (state.profile?.display_name || state.user.displayName || "حساب من") : "ورود | ثبت‌نام";
+    const favCount = state.favorites.length;
     return `<div class="top-strip"><span class="top-long">جشنواره کالای دیجیتال A-Shop؛ ارسال رایگان سفارش‌های بالای ${money(CFG.freeShippingThreshold || 2000000)} <a href="#/catalog?discount=1">مشاهده تخفیف‌ها</a></span><span class="top-short">جشنواره A-Shop؛ ارسال رایگان بالای ۲ میلیون تومان</span></div>
     <header class="site-header"><div class="container">
       <div class="header-main">
         <a class="logo" href="#/" aria-label="A-Shop"><span class="logo-mark">A</span>
-          <span><span class="logo-text"><b>A</b>-Shop</span><span class="logo-sub">فروشگاه کالای دیجیتال</span></span></a>
-        <div class="search-wrap"><form class="search-box" id="search-form">${icon("search")}
-          <input id="search-input" autocomplete="off" placeholder="جستجوی کالا، برند یا مدل" value="${esc(state.catalog.q)}">
+          <span class="logo-word"><span class="logo-text"><b>A</b>-Shop</span><span class="logo-sub">فروشگاه کالای دیجیتال</span></span></a>
+        <div class="search-wrap"><form class="search-box" id="search-form" role="search">${icon("search")}
+          <input id="search-input" autocomplete="off" placeholder="جستجوی کالا، برند یا مدل…" value="${esc(state.catalog.q)}" aria-label="جستجو در A-Shop">
         </form><div id="search-suggest"></div></div>
         <div class="header-actions">
-          <a class="btn" href="${state.user ? "#/account" : "#/auth"}">${icon("user")}<span>${esc(userLabel)}</span></a>
+          <a class="btn btn-account" href="${state.user ? "#/account" : "#/auth"}">${icon("user")}<span>${esc(userLabel)}</span></a>
+          <a class="icon-btn" href="#/account/favorites" aria-label="علاقه‌مندی‌ها">${icon("heart")}
+            ${favCount ? `<span class="badge">${faNum(favCount)}</span>` : ""}</a>
           <button class="icon-btn" data-action="open-cart" aria-label="سبد خرید">${icon("cart")}
             ${cartCount() ? `<span class="badge">${faNum(cartCount())}</span>` : ""}</button>
         </div>
       </div>
-      <nav class="main-nav"><div class="nav-row">
-        <div class="mega"><a class="nav-link strong ${active === "catalog" ? "active" : ""}" href="#/catalog">${icon("grid")} دسته‌بندی کالاها</a>
-          <div class="mega-panel">${state.categories.map(c => `<a href="#/catalog?cat=${c.id}"><b>${esc(c.name)}</b><small>${faNum(state.products.filter(p => p.category === c.id).length)} محصول</small></a>`).join("")}</div></div>
-        <a class="nav-link" href="#/catalog?discount=1">شگفت‌انگیزها</a>
+      <nav class="main-nav" aria-label="دسته‌بندی‌ها"><div class="nav-row">
+        <div class="mega"><a class="nav-link strong ${active === "catalog" ? "active" : ""}" href="#/catalog">${icon("grid")} دسته‌بندی کالاها ${icon("chevron", "icon nav-chev")}</a>
+          <div class="mega-panel">
+            <div class="mega-list">${state.categories.map(c => `<a class="mega-item" href="#/catalog?cat=${c.id}">
+              <span class="mega-thumb">${photo(CATEGORY_IMG[c.id] || "hero-gadgets-minimal.webp", c.name)}</span>
+              <span class="mega-text"><b>${esc(c.name)}</b><small>${faNum(state.products.filter(p => p.category === c.id).length)} محصول</small></span>
+              ${icon("chevron", "icon mega-chev")}</a>`).join("")}</div>
+            <a class="mega-feature" href="#/catalog?discount=1">
+              ${photo("hero-gadgets-minimal.webp", "جشنواره کالای دیجیتال A-Shop")}
+              <span class="mega-feature-copy"><small>جشنواره A-Shop</small><b>تا ۳۰٪ تخفیف روی منتخب کالای دیجیتال</b>
+              <span class="mega-feature-cta">مشاهده پیشنهادها ${icon("arrow", "icon icon-sm")}</span></span></a>
+          </div></div>
+        <a class="nav-link nav-hot" href="#/catalog?discount=1">${icon("flame", "icon icon-sm")} شگفت‌انگیزها</a>
         <a class="nav-link" href="#/catalog?sort=sold">پرفروش‌ترین‌ها</a>
         <a class="nav-link" href="#/catalog?sort=newest">جدیدترین‌ها</a>
-        <a class="nav-link" href="#/account/favorites">علاقه‌مندی‌ها</a>
-        <a class="nav-link" href="#/account/orders">پیگیری سفارش</a>
-        ${isAdmin() ? '<a class="nav-link" href="#/admin">پنل مدیریت</a>' : ""}
-        <span class="location">${icon("pin")} ارسال به سراسر ایران</span>
+        <a class="nav-link nav-extra" href="#/account/favorites">علاقه‌مندی‌ها</a>
+        <a class="nav-link nav-extra" href="#/account/orders">پیگیری سفارش</a>
+        <a class="nav-link nav-extra" href="#/guide">راهنمای خرید</a>
+        ${isAdmin() ? '<a class="nav-link nav-extra" href="#/admin">پنل مدیریت</a>' : ""}
+        <span class="location">${icon("pin", "icon icon-sm")} ارسال به سراسر ایران</span>
       </div></nav>
     </div></header>`;
   }
+
+
   function footer() {
     const status = state.backend === "online" ? ["online", "بک‌اند آریانت متصل است"]
       : state.backend === "checking" ? ["", "در حال بررسی اتصال بک‌اند"] : ["offline", "حالت نمایشی محلی فعال است"];
-    return `<section class="container trust">
-      ${[["truck", "ارسال سریع"], ["shield", "ضمانت اصالت کالا"], ["refresh", "۷ روز مهلت بازگشت"], ["card", "پرداخت هنگام تحویل"], ["headset", "پشتیبانی پاسخ‌گو"]].map(x => `<div>${icon(x[0])}${x[1]}</div>`).join("")}
-    </section>
-    <footer class="site-footer"><div class="container">
+    const credits = [
+      ["Liam Dawe/GamingOnLinux", "https://commons.wikimedia.org/wiki/File:Steam_Deck_(front).jpg"],
+      ["Benlisquare", "https://commons.wikimedia.org/wiki/File:GoPro_Hero_8_Black_and_Hero_11_Black.JPG"],
+      ["Jedesto", "https://commons.wikimedia.org/wiki/File:DJI_Osmo_Pocket.jpg"],
+      ["Mk2010", "https://commons.wikimedia.org/wiki/File:Charging_a_smartphone_with_a_USB_power_bank.jpg"],
+      ["Dieter1968", "https://commons.wikimedia.org/wiki/File:USB_C_Hub.png"]
+    ];
+    return `<footer class="site-footer">
+    <div class="container">
+      <section class="trust">
+        ${[["truck", "ارسال سریع", "به سراسر ایران"], ["shield", "ضمانت اصالت کالا", "گارانتی معتبر شرکتی"],
+           ["refresh", "۷ روز مهلت بازگشت", "در صورت عدم استفاده"], ["card", "پرداخت هنگام تحویل", "بدون نیاز به درگاه آنلاین"],
+           ["headset", "پشتیبانی پاسخ‌گو", "همراه شما تا تحویل"]].map(x =>
+          `<div class="trust-item"><span class="trust-icon">${icon(x[0])}</span><span><b>${x[1]}</b><small>${x[2]}</small></span></div>`).join("")}
+      </section>
       <div class="footer-grid">
-        <div><a class="logo" href="#/"><span class="logo-mark">A</span><span class="logo-text"><b>A</b>-Shop</span></a>
-          <p style="color:var(--muted)">فروشگاه اینترنتی کالای دیجیتال؛ موبایل، لپ‌تاپ، گیمینگ، دوربین و لوازم جانبی با گارانتی معتبر و پرداخت هنگام تحویل.</p>
-          <p><span class="status-dot ${status[0]}"></span>${status[1]}</p></div>
+        <div class="footer-about"><a class="logo" href="#/"><span class="logo-mark">A</span><span class="logo-text"><b>A</b>-Shop</span></a>
+          <p>فروشگاه اینترنتی کالای دیجیتال؛ موبایل، لپ‌تاپ، گیمینگ، دوربین و لوازم جانبی با گارانتی معتبر و پرداخت هنگام تحویل.</p>
+          <p class="backend-status"><span class="status-dot ${status[0]}"></span>${status[1]}</p></div>
         <div><h4>خرید از A-Shop</h4>${state.categories.slice(0, 5).map(c => `<a href="#/catalog?cat=${c.id}">${esc(c.name)}</a>`).join("")}</div>
         <div><h4>خدمات مشتریان</h4><a href="#/account/orders">پیگیری سفارش</a><a href="#/cart">سبد خرید</a><a href="#/account/favorites">علاقه‌مندی‌ها</a><a href="#/auth">حساب کاربری</a></div>
-        <div><h4>درباره پروژه</h4><a href="#/guide">راهنمای خرید</a><a href="#/admin">پنل مدیریت</a><span style="color:var(--muted)">پروژه دانشگاهی با بک‌اند واقعی و هزینه صفر</span></div>
+        <div><h4>درباره پروژه</h4><a href="#/guide">راهنمای خرید</a><a href="#/admin">پنل مدیریت</a><span class="footer-note">پروژه دانشگاهی با بک‌اند واقعی و هزینه صفر</span></div>
       </div>
+      <p class="image-credits">اعتبار تصاویر: عکس‌های محصول نمایشی‌اند؛ برخی از
+        ${credits.map(c => `<a href="${c[1]}" target="_blank" rel="noopener" dir="ltr">${c[0]}</a>`).join("، ")}
+        در ویکی‌مدیا کامنز با مجوز <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener" dir="ltr">CC BY-SA 4.0</a>
+        و سایر تصاویر از Unsplash.</p>
       <div class="footer-bottom"><span>© A-Shop — تمامی حقوق محفوظ است.</span><span>قیمت‌ها به تومان و مخصوص نمایش آموزشی پروژه‌اند.</span></div>
     </div></footer>
-    <nav class="mobile-nav">
+    <nav class="mobile-nav" aria-label="ناوبری اصلی">
       <a href="#/" class="${location.hash === "#/" || location.hash === "" ? "active" : ""}">${icon("home")}خانه</a>
       <a href="#/catalog">${icon("grid")}دسته‌بندی</a>
       <a href="#/catalog?discount=1">${icon("bolt")}شگفت‌انگیز</a>
       <a href="#/cart">${icon("cart")}سبد${cartCount() ? `<span class="badge">${faNum(cartCount())}</span>` : ""}</a>
       <a href="${state.user ? "#/account" : "#/auth"}">${icon("user")}حساب من</a>
     </nav>
-    ${state.compare.length ? `<div class="compare-bar"><span>${faNum(state.compare.length)} کالا برای مقایسه</span>
+    ${state.compare.length ? `<div class="compare-bar"><span>${icon("scale", "icon icon-sm")} ${faNum(state.compare.length)} کالا برای مقایسه</span>
       <button class="btn btn-primary btn-sm" data-action="show-compare">مقایسه</button>
-      <button class="btn btn-sm" data-action="clear-compare">پاک‌کردن</button></div>` : ""}`;
+      <button class="btn btn-sm btn-compare-clear" data-action="clear-compare">پاک‌کردن</button></div>` : ""}`;
   }
+
+
   function productCard(p) {
     const fav = state.favorites.includes(p.id);
-    return `<article class="product-card">
-      <a class="product-visual" href="#/product/${p.id}">${visual(p)}</a>
-      <a class="product-name" href="#/product/${p.id}">${esc(p.name)}</a>
-      <div class="product-meta"><span class="rating">★ ${faNum(p.rating)}</span><span>(${faNum(p.reviewsCount)} دیدگاه)</span>
-        ${p.stock === 0 ? '<span class="stock-out">ناموجود</span>' : p.stock <= 5 ? `<span class="stock-low">تنها ${faNum(p.stock)} عدد مانده</span>` : ""}</div>
-      <div class="price-row">${p.discount ? `<span class="discount">٪${faNum(p.discount)}</span><span class="old-price">${faNum(p.oldPrice)}</span>` : ""}
-        <span class="price">${faNum(p.price)} <small>تومان</small></span></div>
-      <div class="card-actions">
-        <button class="btn btn-primary btn-sm" data-action="add-cart" data-id="${p.id}" ${p.stock === 0 ? "disabled" : ""}>${p.stock === 0 ? "ناموجود" : "افزودن به سبد"}</button>
-        <button class="fav-btn ${fav ? "active" : ""}" data-action="toggle-fav" data-id="${p.id}" aria-label="علاقه‌مندی">${icon("heart")}</button>
+    const spec = (p.features && p.features[0]) || "";
+    return `<article class="product-card${p.stock === 0 ? " is-out" : ""}">
+      <a class="product-visual" href="#/product/${p.id}" aria-label="${esc(p.name)}">${visual(p)}</a>
+      <button class="fav-btn ${fav ? "active" : ""}" data-action="toggle-fav" data-id="${p.id}"
+        aria-label="${fav ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"}">${icon("heart")}</button>
+      <div class="card-body">
+        <div class="card-brand-row"><span class="card-brand" dir="ltr">${esc(p.brand)}</span>
+          <span class="rating">${icon("star", "icon icon-star")} ${faNum(p.rating)}<span class="rating-count">(${faNum(p.reviewsCount)})</span></span></div>
+        <a class="product-name" href="#/product/${p.id}"><bdi>${esc(p.name)}</bdi></a>
+        ${spec ? `<div class="card-spec"><bdi>${esc(spec)}</bdi></div>` : ""}
+        <div class="product-meta">
+          ${p.stock === 0 ? '<span class="stock-out">ناموجود</span>'
+            : p.stock <= 5 ? `<span class="stock-low">تنها ${faNum(p.stock)} عدد در انبار مانده</span>`
+            : '<span class="stock-ok">موجود در انبار</span>'}
+        </div>
+        <div class="price-block">
+          <div class="price-old-row">${p.discount
+            ? `<span class="discount">٪${faNum(p.discount)}</span><span class="old-price">${faNum(p.oldPrice)}</span>` : ""}</div>
+          <div class="price">${faNum(p.price)} <small>تومان</small></div>
+        </div>
+        <button class="btn btn-primary btn-block btn-add" data-action="add-cart" data-id="${p.id}" ${p.stock === 0 ? "disabled" : ""}>
+          ${p.stock === 0 ? "ناموجود" : `${icon("cart", "icon icon-sm")} افزودن به سبد`}</button>
       </div></article>`;
   }
-  const rail = (title, sub, items, more = "#/catalog") => `<section class="section section-card">
-    <div class="section-head"><div><h2>${title}</h2><p>${sub}</p></div><a class="more" href="${more}">مشاهده همه ←</a></div>
+  const rail = (title, sub, items, more = "#/catalog") => `<section class="section">
+    <div class="section-head"><div class="section-titles"><h2>${title}</h2>${sub ? `<p>${sub}</p>` : ""}</div>
+    <a class="more" href="${more}">مشاهده همه ${icon("arrow", "icon icon-sm")}</a></div>
     <div class="rail">${items.map(productCard).join("")}</div></section>`;
 
   /* ------------------------------------------------ home */
+
   function homeView() {
     const amazing = state.products.filter(p => p.amazing).sort((a,b)=>b.discount-a.discount).slice(0,14);
     const best = [...state.products].sort((a,b)=>b.sold-a.sold).slice(0,14);
     const newest = [...state.products].reverse().slice(0,14);
     const recommended = [...state.products].sort((a,b)=>b.rating*b.reviewsCount-a.rating*a.reviewsCount).slice(0,14);
     const slides = [
-      ["جشنواره کالای دیجیتال","تا ۳۰٪ تخفیف روی موبایل، هدفون و لوازم جانبی منتخب","#/catalog?discount=1"],
-      ["پرچم‌داران جدید رسیدند","آیفون، گلکسی و شیائومی با گارانتی معتبر و پرداخت هنگام تحویل","#/catalog?cat=mobile"],
-      ["دنیای گیمینگ A-Shop","کنسول، دسته و تجهیزات حرفه‌ای برای بازی بدون وقفه","#/catalog?cat=gaming"]
+      ["جشنواره کالای دیجیتال","تا ۳۰٪ تخفیف روی موبایل، هدفون و لوازم جانبی منتخب","#/catalog?discount=1","hero-gadgets-minimal.webp"],
+      ["پرچم‌داران جدید رسیدند","آیفون، گلکسی و شیائومی با گارانتی معتبر و پرداخت هنگام تحویل","#/catalog?cat=mobile","hero-flatlay.webp"],
+      ["دنیای گیمینگ A-Shop","کنسول، دسته و تجهیزات حرفه‌ای برای بازی بدون وقفه","#/catalog?cat=gaming","hero-desk-topdown.webp"]
     ];
     const articles = [
-      ["راهنمای خرید گوشی در ۲۰۲۶","دوربین، باتری یا قدرت پردازش؟ اولویت‌ها را درست بچینید.",210],
-      ["لپ‌تاپ دانشجویی یا گیمینگ؟","تفاوت‌های مهمی که قبل از پرداخت باید بدانید.",150],
-      ["هدفون حذف نویز چطور کار می‌کند؟","ANC، باتری و کیفیت صدا به زبان ساده.",285]
+      ["راهنمای خرید گوشی در ۲۰۲۶","دوربین، باتری یا قدرت پردازش؟ اولویت‌ها را درست بچینید.","mobile-phone-minimal.webp"],
+      ["لپ‌تاپ دانشجویی یا گیمینگ؟","تفاوت‌های مهمی که قبل از پرداخت باید بدانید.","laptop-ultrabook-window.webp"],
+      ["هدفون حذف نویز چطور کار می‌کند؟","ANC، باتری و کیفیت صدا به زبان ساده.","audio-earbuds-cases.webp"]
     ];
     return `${header("home")}<main class="container">
       <section class="hero"><div class="hero-grid">
         <div class="hero-slider">${slides.map((s,i)=>`<div class="hero-slide ${i===state.heroIndex?'active':''}">
-          <span class="eyebrow">A-Shop</span><h1>${s[0]}</h1><p>${s[1]}</p>
-          <a class="btn btn-primary" style="width:max-content" href="${s[2]}">همین حالا خرید کنید</a></div>`).join("")}
+          <img class="hero-img" src="${imgSrc(s[3])}" alt="" ${i===0?'fetchpriority="high"':'loading="lazy"'} decoding="async" onerror="this.remove()">
+          <div class="hero-copy"><span class="eyebrow">${icon("bolt","icon icon-sm")} جشنواره A-Shop</span><h1>${s[0]}</h1><p>${s[1]}</p>
+          <a class="btn btn-primary btn-hero" href="${s[2]}">همین حالا خرید کنید ${icon("arrow","icon icon-sm")}</a></div></div>`).join("")}
           <div class="hero-dots">${slides.map((_,i)=>`<button data-action="hero" data-index="${i}" class="${i===state.heroIndex?'active':''}" aria-label="اسلاید ${i+1}"></button>`).join("")}</div>
         </div>
         <div class="hero-side">
-          <a class="promo-card promo-a" href="#/catalog?cat=audio"><h3>صدای حرفه‌ای</h3><p>هدفون و اسپیکر برندهای برتر</p></a>
-          <a class="promo-card promo-b" href="#/catalog?cat=watch"><h3>ساعت هوشمند</h3><p>سلامتی و اعلان‌ها روی مچ شما</p></a>
+          <a class="promo-card" href="#/catalog?cat=audio">${photo("audio-headphones-desk.webp","هدفون و اسپیکر")}
+            <span class="promo-copy"><h3>صدای حرفه‌ای</h3><p>هدفون و اسپیکر برندهای برتر</p>
+            <span class="promo-cta">خرید کنید ${icon("arrow","icon icon-sm")}</span></span></a>
+          <a class="promo-card" href="#/catalog?cat=watch">${photo("watch-wrist-white.webp","ساعت هوشمند")}
+            <span class="promo-copy"><h3>ساعت هوشمند</h3><p>سلامتی و اعلان‌ها روی مچ شما</p>
+            <span class="promo-cta">خرید کنید ${icon("arrow","icon icon-sm")}</span></span></a>
         </div></div></section>
-      <section class="services">${[["bolt","شگفت‌انگیز","#/catalog?discount=1"],["phone","موبایل","#/catalog?cat=mobile"],["laptop","لپ‌تاپ","#/catalog?cat=laptop"],["headset","هدفون","#/catalog?cat=audio"],["watch","ساعت","#/catalog?cat=watch"],["box","گیمینگ","#/catalog?cat=gaming"],["camera","دوربین","#/catalog?cat=camera"],["shield","گارانتی","#/guide"]].map(s=>`<a class="service" href="${s[2]}"><span class="s-icon">${icon(s[0]==="phone"||s[0]==="laptop"||s[0]==="watch"||s[0]==="camera"?"grid":s[0])}</span>${s[1]}</a>`).join("")}</section>
-      <section class="section amazing"><div class="section-head">
-        <h2>پیشنهاد شگفت‌انگیز</h2><div class="countdown" id="countdown"><span>۰۰</span>:<span>۰۰</span>:<span>۰۰</span></div>
-        <a class="more" href="#/catalog?discount=1">مشاهده همه ←</a></div>
-        <div class="rail">${amazing.map(productCard).join("")}</div></section>
-      <section class="section section-card"><div class="section-head"><h2>دسته‌بندی‌های A-Shop</h2></div>
-        <div class="cat-grid">${state.categories.map(c=>`<a class="cat-item" href="#/catalog?cat=${c.id}">
-          <span class="cat-circle">${deviceShape(c.visual,c.hue,c.name)}</span>${esc(c.name)}</a>`).join("")}</div></section>
+      <section class="trust-strip">
+        ${[["truck","ارسال سریع به سراسر ایران"],["shield","ضمانت اصالت کالا"],["refresh","۷ روز مهلت بازگشت"],
+           ["card","پرداخت هنگام تحویل"],["headset","پشتیبانی پاسخ‌گو"]].map(x =>
+          `<div class="trust-strip-item">${icon(x[0])}<span>${x[1]}</span></div>`).join("")}
+      </section>
+      <section class="section amazing"><div class="section-head amazing-head">
+        <div class="section-titles"><h2>${icon("bolt","icon")} پیشنهاد شگفت‌انگیز</h2>
+        <p>منتخب تخفیف‌های امروز A-Shop</p></div>
+        <div class="amazing-side"><span class="countdown-label">پایان پیشنهاد امروز</span>
+        <div class="countdown" id="countdown"><span>۰۰</span>:<span>۰۰</span>:<span>۰۰</span></div>
+        <a class="more more-light" href="#/catalog?discount=1">مشاهده همه ${icon("arrow","icon icon-sm")}</a></div></div>
+        <div class="rail rail-amazing">${amazing.map(productCard).join("")}</div></section>
+      <section class="section"><div class="section-head"><div class="section-titles">
+        <h2>دسته‌بندی‌های A-Shop</h2><p>هرچه برای دنیای دیجیتال لازم دارید</p></div></div>
+        <div class="cat-bento">${state.categories.map((c,i)=>`<a class="cat-tile${i===0?" cat-wide":""}" href="#/catalog?cat=${c.id}">
+          ${photo(CATEGORY_IMG[c.id] || "hero-gadgets-minimal.webp", c.name)}
+          <span class="cat-copy"><b>${esc(c.name)}</b>
+          <small>${faNum(state.products.filter(p => p.category === c.id).length)} محصول</small></span></a>`).join("")}</div></section>
       <section class="section banner-grid">${[
-        ["موبایل و تبلت","جدیدترین پرچم‌داران","#/catalog?cat=mobile","#2563eb,#06b6d4"],
-        ["لپ‌تاپ گیمینگ","قدرت برای بازی و خلق","#/catalog?cat=laptop","#7c3aed,#db2777"],
-        ["دوربین حرفه‌ای","ثبت لحظه‌ها با جزئیات","#/catalog?cat=camera","#0f766e,#84cc16"],
-        ["لوازم جانبی","کامل‌کننده تجربه دیجیتال","#/catalog?cat=accessory","#ea580c,#f59e0b"]
-      ].map(b=>`<a class="mini-banner" style="background:linear-gradient(130deg,${b[3]})" href="${b[2]}"><h3>${b[0]}</h3><p>${b[1]}</p></a>`).join("")}</section>
+        ["موبایل و تبلت","جدیدترین پرچم‌داران","#/catalog?cat=mobile","mobile-iphone-back.webp"],
+        ["لپ‌تاپ گیمینگ","قدرت برای بازی و خلق","#/catalog?cat=laptop","laptop-rgb.webp"],
+        ["دوربین حرفه‌ای","ثبت لحظه‌ها با جزئیات","#/catalog?cat=camera","camera-sony-dark.webp"],
+        ["لوازم جانبی","کامل‌کننده تجربه دیجیتال","#/catalog?cat=accessory","accessory-magsafe.webp"]
+      ].map(b=>`<a class="mini-banner" href="${b[2]}">${photo(b[3],b[0])}
+        <span class="mini-banner-copy"><h3>${b[0]}</h3><p>${b[1]}</p></span></a>`).join("")}</section>
       ${rail("پرفروش‌ترین‌ها","انتخاب خریداران A-Shop",best,"#/catalog?sort=sold")}
-      <section class="section"><div class="section-head"><h2>برندهای محبوب</h2></div>
-        <div class="brands">${state.brands.slice(0,16).map(b=>`<a class="brand-cell" href="#/catalog?brand=${b.id}">${esc(b.name)}</a>`).join("")}</div></section>
+      <section class="section"><div class="section-head"><div class="section-titles">
+        <h2>برندهای محبوب</h2><p>کالای اصل از برندهای معتبر جهانی</p></div></div>
+        <div class="brands">${state.brands.slice(0,16).map(b=>`<a class="brand-cell" href="#/catalog?brand=${b.id}"><span dir="ltr">${esc(b.name)}</span></a>`).join("")}</div></section>
       ${rail("جدیدترین محصولات","تازه‌ترین کالاهای فروشگاه",newest,"#/catalog?sort=newest")}
       ${rail("پیشنهاد A-Shop برای شما","بر اساس امتیاز و محبوبیت کاربران",recommended)}
-      <section class="section"><div class="section-head"><div><h2>راهنمای خرید</h2><p>قبل از خرید، هوشمندانه‌تر انتخاب کنید</p></div>
-        <a class="more" href="#/guide">همه مقاله‌ها ←</a></div>
-        <div class="articles">${articles.map(a=>`<a class="article" href="#/guide"><div class="article-art">${deviceShape("accessory",a[2],a[0])}</div>
-          <div class="article-body"><h3>${a[0]}</h3><p>${a[1]}</p></div></a>`).join("")}</div></section>
+      <section class="section"><div class="section-head"><div class="section-titles">
+        <h2>راهنمای خرید</h2><p>قبل از خرید، هوشمندانه‌تر انتخاب کنید</p></div>
+        <a class="more" href="#/guide">همه مقاله‌ها ${icon("arrow","icon icon-sm")}</a></div>
+        <div class="articles">${articles.map(a=>`<a class="article" href="#/guide">
+          <div class="article-art">${photo(a[2],a[0])}</div>
+          <div class="article-body"><h3>${a[0]}</h3><p>${a[1]}</p>
+          <span class="article-more">ادامه مطلب ${icon("arrow","icon icon-sm")}</span></div></a>`).join("")}</div></section>
     </main>${footer()}`;
   }
 
@@ -237,34 +380,59 @@
     };
     return items.sort(sorters[f.sort] || sorters.popular);
   }
+
   function catalogView() {
     const f = state.catalog, items = filteredProducts();
     const catName = state.categories.find(c=>c.id===f.cat)?.name;
     const sorts = [["popular","محبوب‌ترین"],["sold","پرفروش‌ترین"],["newest","جدیدترین"],["cheap","ارزان‌ترین"],["expensive","گران‌ترین"],["rating","بیشترین امتیاز"],["discount","بیشترین تخفیف"]];
+    const activeChips = [
+      ...(catName ? [catName] : []),
+      ...f.brands.map(id => state.brands.find(b=>b.id===id)?.name).filter(Boolean),
+      ...(f.q ? [`جستجو: ${f.q}`] : []),
+      ...(f.discount ? ["فقط تخفیف‌دارها"] : []),
+      ...(f.stock ? ["فقط موجودها"] : []),
+      ...(f.rating ? ["امتیاز ۴.۵ به بالا"] : []),
+      ...(f.min || f.max ? ["محدوده قیمت"] : [])
+    ];
     return `${header("catalog")}<main class="container">
-      <div class="breadcrumbs"><a href="#/">A-Shop</a> / <a href="#/catalog">کالای دیجیتال</a>${catName?` / ${esc(catName)}`:""}${f.q?` / جستجو: ${esc(f.q)}`:""}</div>
+      <div class="breadcrumbs"><a href="#/">A-Shop</a> ${icon("chevron","icon icon-xs")} <a href="#/catalog">کالای دیجیتال</a>${catName?` ${icon("chevron","icon icon-xs")} ${esc(catName)}`:""}${f.q?` ${icon("chevron","icon icon-xs")} جستجو: ${esc(f.q)}`:""}</div>
       <div class="catalog-layout">
-        <aside class="filters"><h3 style="margin-top:0">فیلترها</h3>
+        <aside class="filters" aria-label="فیلترهای کاتالوگ">
+          <input type="checkbox" id="filters-open" class="filters-toggle">
+          <label class="filters-summary" for="filters-open">${icon("grid","icon icon-sm")} فیلترها
+            ${activeChips.length?`<span class="page-title-count">${faNum(activeChips.length)} فعال</span>`:""}
+            ${icon("chevron","icon filters-chev")}</label>
+          <div class="filters-body">
+          <div class="filters-head"><h3>${icon("grid","icon icon-sm")} فیلترها</h3>
+            ${activeChips.length?`<button class="btn btn-ghost btn-sm" data-action="clear-filters">حذف همه</button>`:""}</div>
           <div class="filter-group"><h4>دسته‌بندی</h4>
             <label class="check"><input type="radio" name="f-cat" value="" ${!f.cat?"checked":""}> همه دسته‌ها</label>
-            ${state.categories.map(c=>`<label class="check"><input type="radio" name="f-cat" value="${c.id}" ${f.cat===c.id?"checked":""}> ${esc(c.name)}</label>`).join("")}</div>
-          <div class="filter-group"><h4>برند</h4><div style="max-height:220px;overflow:auto">
+            ${state.categories.map(c=>`<label class="check"><input type="radio" name="f-cat" value="${c.id}" ${f.cat===c.id?"checked":""}> ${esc(c.name)}
+              <span class="check-count">${faNum(state.products.filter(p=>p.category===c.id).length)}</span></label>`).join("")}</div>
+          <div class="filter-group"><h4>برند</h4><div class="brand-filter-list">
             ${state.brands.map(b=>`<label class="check"><input type="checkbox" name="f-brand" value="${b.id}" ${f.brands.includes(b.id)?"checked":""}> <span dir="ltr">${esc(b.name)}</span></label>`).join("")}</div></div>
           <div class="filter-group"><h4>محدوده قیمت (تومان)</h4><div class="range-row">
-            <input class="input" id="f-min" type="number" min="0" placeholder="از" value="${esc(f.min)}">
-            <input class="input" id="f-max" type="number" min="0" placeholder="تا" value="${esc(f.max)}"></div></div>
-          <div class="filter-group">
+            <input class="input" id="f-min" type="number" min="0" placeholder="از" value="${esc(f.min)}" aria-label="حداقل قیمت">
+            <input class="input" id="f-max" type="number" min="0" placeholder="تا" value="${esc(f.max)}" aria-label="حداکثر قیمت"></div></div>
+          <div class="filter-group filter-toggles">
             <label class="check"><input type="checkbox" id="f-stock" ${f.stock?"checked":""}> فقط کالاهای موجود</label>
             <label class="check"><input type="checkbox" id="f-discount" ${f.discount?"checked":""}> فقط تخفیف‌دارها</label>
             <label class="check"><input type="checkbox" id="f-rating" ${f.rating?"checked":""}> امتیاز ۴.۵ به بالا</label></div>
           <button class="btn btn-primary btn-block" data-action="apply-filters">اعمال فیلتر</button>
           <button class="btn btn-ghost btn-block" data-action="clear-filters">حذف همه فیلترها</button>
+          </div>
         </aside>
         <section class="catalog-main">
-          <div class="sort-row"><b>مرتب‌سازی:</b>${sorts.map(s=>`<button class="sort-btn ${f.sort===s[0]?"active":""}" data-action="sort" data-sort="${s[0]}">${s[1]}</button>`).join("")}
-            <span style="margin-inline-start:auto;color:var(--muted)">${faNum(items.length)} کالا</span></div>
+          <div class="catalog-head">
+            <div class="catalog-title"><h1>${catName ? esc(catName) : f.q ? `نتایج جستجو برای «${esc(f.q)}»` : "همه کالاها"}</h1>
+            <span class="result-count">${faNum(items.length)} کالا</span></div>
+            ${activeChips.length?`<div class="active-chips">${activeChips.map(c=>`<span class="active-chip">${esc(c)}</span>`).join("")}
+              <button class="active-chip active-chip-clear" data-action="clear-filters">${icon("x","icon icon-xs")} حذف فیلترها</button></div>`:""}
+            <div class="sort-row"><span class="sort-label">مرتب‌سازی:</span>
+              <div class="sort-pills">${sorts.map(s=>`<button class="sort-btn ${f.sort===s[0]?"active":""}" data-action="sort" data-sort="${s[0]}">${s[1]}</button>`).join("")}</div></div>
+          </div>
           ${items.length?`<div class="product-grid">${items.map(productCard).join("")}</div>`
-            :`<div class="empty"><div class="big">⌕</div><h3>کالایی پیدا نشد</h3><p>فیلترها را کمتر کنید یا عبارت دیگری جستجو کنید.</p>
+            :`<div class="empty"><span class="empty-icon">${icon("search")}</span><h3>کالایی پیدا نشد</h3><p>فیلترها را کمتر کنید یا عبارت دیگری جستجو کنید.</p>
               <button class="btn btn-primary" data-action="clear-filters">حذف فیلترها</button></div>`}
         </section>
       </div></main>${footer()}`;
@@ -274,66 +442,102 @@
   function reviewsFor(p) {
     return (state.remoteReviews && state.remoteReviews[p.id]) || DATA.reviews.filter(r=>r.productId===p.id);
   }
+
+  const COLOR_DOT = { "مشکی":"#1c1e24", "سفید":"#ffffff", "نقره‌ای":"#c9ccd4", "آبی":"#3b6fd4",
+    "طوسی":"#8a8f98", "تیتانیوم":"#b8a894", "سبز":"#3d9970", "قرمز":"#c8102e", "طلایی":"#d4af37" };
   function productView(id) {
     const p = productById(id);
-    if (!p) return `${header()}<main class="container"><div class="empty"><h2>محصول پیدا نشد</h2><a class="btn btn-primary" href="#/catalog">بازگشت به فروشگاه</a></div></main>${footer()}`;
+    if (!p) return `${header()}<main class="container"><div class="empty panel empty-page">
+      <span class="empty-icon">${icon("search")}</span><h2>محصول پیدا نشد</h2>
+      <p>این کالا شاید حذف شده باشد؛ از کاتالوگ ادامه دهید.</p>
+      <a class="btn btn-primary" href="#/catalog">بازگشت به فروشگاه</a></div></main>${footer()}`;
     if (!state.selectedVariant) state.selectedVariant = p.variants[0] || "";
     if (!state.selectedColor) state.selectedColor = p.colors[0] || "";
     const related = state.products.filter(x=>x.category===p.category && x.id!==p.id).slice(0,10);
     const reviews = reviewsFor(p);
     const fav = state.favorites.includes(p.id), inCompare = state.compare.includes(p.id);
+    const avg = reviews.length ? (reviews.reduce((s,r)=>s+(+r.rating||0),0)/reviews.length) : p.rating;
     return `${header()}<main class="container product-page">
-      <div class="breadcrumbs"><a href="#/">A-Shop</a> / <a href="#/catalog?cat=${p.category}">${esc(p.categoryName)}</a> / ${esc(p.name)}</div>
+      <div class="breadcrumbs"><a href="#/">A-Shop</a> ${icon("chevron","icon icon-xs")}
+        <a href="#/catalog?cat=${p.category}">${esc(p.categoryName)}</a> ${icon("chevron","icon icon-xs")} <bdi>${esc(p.name)}</bdi></div>
       <div class="product-layout">
-        <section class="panel"><div class="gallery-main" id="gallery-main">${visual(p,state.galleryIndex)}</div>
-          <div class="thumbs">${[0,1,2,3].map(i=>`<button class="thumb ${i===state.galleryIndex?"active":""}" data-action="gallery" data-index="${i}" data-id="${p.id}">${visual(p,i)}</button>`).join("")}</div>
-          <div class="chip-row" style="margin-top:14px">
-            <button class="chip ${fav?"active":""}" data-action="toggle-fav" data-id="${p.id}">${icon("heart")} علاقه‌مندی</button>
-            <button class="chip ${inCompare?"active":""}" data-action="toggle-compare" data-id="${p.id}">${icon("scale")} مقایسه</button>
-            <button class="chip" data-action="share" data-id="${p.id}">${icon("share")} اشتراک‌گذاری</button>
+        <section class="panel gallery-panel">
+          <div class="gallery-main" id="gallery-main">${visual(p,state.galleryIndex)}
+            ${p.discount?`<span class="gallery-badge">٪${faNum(p.discount)} تخفیف</span>`:""}</div>
+          <div class="thumbs">${[0,1,2,3].map(i=>`<button class="thumb ${i===state.galleryIndex?"active":""}" data-action="gallery" data-index="${i}" data-id="${p.id}" aria-label="تصویر ${faNum(i+1)}">${visual(p,i)}</button>`).join("")}</div>
+          <div class="chip-row gallery-actions">
+            <button class="chip ${fav?"active":""}" data-action="toggle-fav" data-id="${p.id}">${icon("heart","icon icon-sm")} علاقه‌مندی</button>
+            <button class="chip ${inCompare?"active":""}" data-action="toggle-compare" data-id="${p.id}">${icon("scale","icon icon-sm")} مقایسه</button>
+            <button class="chip" data-action="share" data-id="${p.id}">${icon("share","icon icon-sm")} اشتراک‌گذاری</button>
           </div></section>
-        <section class="panel">
-          <span class="pill">${esc(p.brand)}</span> <span class="pill amber">کد کالا ${esc(p.sku)}</span>
-          <h1 class="product-title">${esc(p.name)}</h1>
-          <div class="product-meta"><span class="rating">★ ${faNum(p.rating)}</span><span>${faNum(p.reviewsCount)} دیدگاه</span>
-            <span>${faNum(p.sold)} فروش</span><span>${p.stock>0?`موجود در انبار A-Shop`:"ناموجود"}</span></div>
-          <hr style="border:0;border-top:1px solid var(--line)">
-          <h4>رنگ: ${esc(state.selectedColor)}</h4>
-          <div class="chip-row">${p.colors.map(c=>`<button class="chip ${c===state.selectedColor?"active":""}" data-action="color" data-value="${esc(c)}">${esc(c)}</button>`).join("")}</div>
-          <h4>نسخه</h4>
-          <div class="chip-row">${p.variants.map(v=>`<button class="chip ${v===state.selectedVariant?"active":""}" data-action="variant" data-value="${esc(v)}">${esc(v)}</button>`).join("")}</div>
-          <h4>ویژگی‌های اصلی</h4><ul>${p.features.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>
-          <p style="color:var(--muted)">${esc(p.description)}</p>
+        <section class="panel info-panel">
+          <div class="info-top"><span class="pill" dir="ltr">${esc(p.brand)}</span>
+            <span class="pill pill-neutral">کد کالا <bdi>${esc(p.sku)}</bdi></span>
+            <span class="pill pill-neutral">${esc(p.categoryName)}</span></div>
+          <h1 class="product-title"><bdi>${esc(p.name)}</bdi></h1>
+          <div class="product-meta info-meta">
+            <span class="rating rating-pill">${icon("star","icon icon-star")} ${faNum(p.rating)}</span>
+            <span>${faNum(p.reviewsCount)} دیدگاه</span><span class="meta-dot"></span>
+            <span>${faNum(p.sold)} فروش</span><span class="meta-dot"></span>
+            <span class="${p.stock>0?"stock-ok":"stock-out"}">${p.stock>0?"موجود در انبار A-Shop":"ناموجود"}</span></div>
+          <div class="info-divider"></div>
+          ${p.colors.length?`<h4 class="option-title">رنگ: <b>${esc(state.selectedColor)}</b></h4>
+          <div class="chip-row">${p.colors.map(c=>`<button class="chip chip-color ${c===state.selectedColor?"active":""}" data-action="color" data-value="${esc(c)}">
+            <span class="color-dot" style="background:${COLOR_DOT[c]||"#d7dce4"}"></span>${esc(c)}</button>`).join("")}</div>`:""}
+          ${p.variants.length?`<h4 class="option-title">نسخه</h4>
+          <div class="chip-row">${p.variants.map(v=>`<button class="chip chip-variant ${v===state.selectedVariant?"active":""}" data-action="variant" data-value="${esc(v)}">
+            ${v===state.selectedVariant?icon("check","icon icon-sm"):""}<bdi>${esc(v)}</bdi></button>`).join("")}</div>`:""}
+          <h4 class="option-title">ویژگی‌های اصلی</h4>
+          <ul class="feature-list">${p.features.map(f=>`<li>${icon("check","icon icon-sm")}<span><bdi>${esc(f)}</bdi></span></li>`).join("")}</ul>
+          <p class="product-desc">${esc(p.description)}</p>
         </section>
         <aside class="panel seller-box">
-          <div class="buy-row"><span>فروشنده</span><b>${esc(p.seller)}</b></div>
-          <div class="buy-row"><span>گارانتی</span><b>${esc(p.warranty)}</b></div>
-          <div class="buy-row"><span>موجودی</span><b class="${p.stock<=5?"stock-low":""}">${p.stock>0?faNum(p.stock)+" عدد":"ناموجود"}</b></div>
-          <div class="buy-row"><span>ارسال</span><b>سریع به سراسر ایران</b></div>
-          <div class="buy-row"><span>پرداخت</span><b>هنگام تحویل یا تماس فروشگاه</b></div>
-          <div class="buy-price">${p.discount?`<span class="discount">٪${faNum(p.discount)}</span><span class="old-price">${faNum(p.oldPrice)}</span>`:""}
-            <div class="price" style="font-size:24px">${faNum(p.price)} <small>تومان</small></div></div>
-          <button class="btn btn-primary btn-block" data-action="add-cart" data-id="${p.id}" ${p.stock===0?"disabled":""}>
-            ${p.stock===0?"ناموجود":"افزودن به سبد خرید"}</button>
-          <a class="btn btn-block" style="margin-top:10px" href="#/cart">مشاهده سبد خرید</a>
+          <div class="seller-head"><span class="seller-icon">${icon("store")}</span>
+            <span><small>فروشنده</small><b>${esc(p.seller)}</b></span>
+            <span class="pill green seller-verified">${icon("shield","icon icon-xs")} تأییدشده</span></div>
+          <div class="buy-row"><span>${icon("shield","icon icon-sm")} گارانتی</span><b>${esc(p.warranty)}</b></div>
+          <div class="buy-row"><span>${icon("box","icon icon-sm")} موجودی</span>
+            <b class="${p.stock<=5&&p.stock>0?"stock-low":""}">${p.stock>0?faNum(p.stock)+" عدد":"ناموجود"}</b></div>
+          <div class="buy-row"><span>${icon("truck","icon icon-sm")} ارسال</span><b>سریع به سراسر ایران</b></div>
+          <div class="buy-row"><span>${icon("wallet","icon icon-sm")} پرداخت</span><b>هنگام تحویل یا تماس فروشگاه</b></div>
+          <div class="buy-price">
+            ${p.discount?`<div class="price-old-row"><span class="discount">٪${faNum(p.discount)}</span><span class="old-price">${faNum(p.oldPrice)}</span></div>`:""}
+            <div class="price price-lg">${faNum(p.price)} <small>تومان</small></div></div>
+          <button class="btn btn-primary btn-block btn-buy" data-action="add-cart" data-id="${p.id}" ${p.stock===0?"disabled":""}>
+            ${p.stock===0?"ناموجود":`${icon("cart","icon icon-sm")} افزودن به سبد خرید`}</button>
+          <a class="btn btn-block btn-view-cart" href="#/cart">مشاهده سبد خرید</a>
+          <ul class="buy-trust">
+            <li>${icon("shield","icon icon-sm")} ضمانت اصالت و سلامت فیزیکی کالا</li>
+            <li>${icon("refresh","icon icon-sm")} ۷ روز مهلت بازگشت در صورت عدم استفاده</li>
+            <li>${icon("card","icon icon-sm")} پرداخت هنگام تحویل، بدون درگاه آنلاین</li>
+          </ul>
         </aside>
       </div>
-      <section class="panel" style="margin-bottom:16px"><h2>مشخصات فنی</h2>
-        <table class="spec-table">${Object.entries(p.specs).map(([k,v])=>`<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</table></section>
-      <section class="panel" style="margin-bottom:16px"><div class="section-head"><h2>دیدگاه کاربران</h2>
-        <button class="btn btn-sm" data-action="write-review" data-id="${p.id}">ثبت دیدگاه</button></div>
+      <section class="panel content-panel"><h2>مشخصات فنی</h2>
+        <table class="spec-table">${Object.entries(p.specs).map(([k,v])=>`<tr><th>${esc(k)}</th><td><bdi>${esc(v)}</bdi></td></tr>`).join("")}</table></section>
+      <section class="panel content-panel">
+        <div class="section-head"><div class="section-titles"><h2>دیدگاه کاربران</h2>
+          <p>${reviews.length?`میانگین امتیاز ${faNum(Math.round(avg*10)/10)} از ۵ بر اساس ${faNum(reviews.length)} دیدگاه`:"هنوز دیدگاهی برای این کالا ثبت نشده است"}</p></div>
+          <button class="btn btn-sm btn-head-action" data-action="write-review" data-id="${p.id}">${icon("plus","icon icon-sm")} ثبت دیدگاه</button></div>
         ${reviews.length?reviews.map(r=>`<article class="review">
-          <span class="stars">${"★".repeat(r.rating)}${"☆".repeat(5-r.rating)}</span>
-          <b> ${esc(r.title||"دیدگاه کاربر")}</b>
-          <div style="color:var(--muted);font-size:12px">${esc(r.displayName||r.display_name||"کاربر A-Shop")} ${r.verified?"· خریدار تأییدشده":""}</div>
-          <p>${esc(r.body||"")}</p><small style="color:var(--muted)">${faNum(r.helpful||0)} نفر این دیدگاه را مفید دانستند</small></article>`).join("")
-        :'<p style="color:var(--muted)">هنوز دیدگاهی ثبت نشده است.</p>'}
-        <h3>پرسش و پاسخ</h3><p style="color:var(--muted)">سؤال خود را ثبت کنید؛ پاسخ فروشنده پس از بررسی نمایش داده می‌شود.</p>
-        <form id="question-form" data-id="${p.id}" style="display:flex;gap:8px"><input class="input" name="question" required placeholder="سؤال شما درباره این کالا">
-        <button class="btn">ثبت پرسش</button></form></section>
+          <div class="review-head"><span class="avatar">${esc(String(r.displayName||r.display_name||"ک").trim().charAt(0))}</span>
+            <span class="review-who"><b>${esc(r.displayName||r.display_name||"کاربر A-Shop")}</b>
+            ${r.verified?`<small class="verified">${icon("check","icon icon-xs")} خریدار تأییدشده</small>`:""}</span>
+            <span class="stars" aria-label="امتیاز ${faNum(r.rating)} از ۵">${"★".repeat(r.rating)}${"☆".repeat(5-r.rating)}</span></div>
+          <b class="review-title">${esc(r.title||"دیدگاه کاربر")}</b>
+          <p>${esc(r.body||"")}</p>
+          <small class="review-helpful">${faNum(r.helpful||0)} نفر این دیدگاه را مفید دانستند</small></article>`).join("")
+        :`<div class="empty empty-inline"><span class="empty-icon">${icon("star")}</span>
+          <h3>اولین دیدگاه را شما بنویسید</h3><p>تجربه‌تان به خریداران بعدی کمک می‌کند.</p></div>`}
+        <div class="qa-box"><h3>پرسش و پاسخ</h3>
+        <p>سؤال خود را ثبت کنید؛ پاسخ فروشنده پس از بررسی نمایش داده می‌شود.</p>
+        <form id="question-form" data-id="${p.id}" class="inline-form">
+          <input class="input" name="question" required placeholder="سؤال شما درباره این کالا" aria-label="سؤال شما">
+          <button class="btn">ثبت پرسش</button></form></div></section>
       ${rail("کالاهای مرتبط","محصولات مشابه در همین دسته",related,`#/catalog?cat=${p.category}`)}
     </main>
-    <div class="sticky-buy"><div><b>${faNum(p.price)} تومان</b><div style="color:var(--muted);font-size:12px">${p.stock>0?"موجود":"ناموجود"}</div></div>
+    <div class="sticky-buy"><div class="sticky-buy-price"><b>${faNum(p.price)} تومان</b>
+      <span class="${p.stock>0?"stock-ok":"stock-out"}">${p.stock>0?"موجود در انبار":"ناموجود"}</span></div>
       <button class="btn btn-primary" data-action="add-cart" data-id="${p.id}" ${p.stock===0?"disabled":""}>افزودن به سبد</button></div>
     ${footer()}`;
   }
@@ -349,41 +553,57 @@
     const shipping = subtotal===0 || subtotal-discount >= (CFG.freeShippingThreshold||2000000) ? 0 : (CFG.shippingCost||79000);
     return {subtotal,discount,shipping,total:subtotal-discount+shipping};
   }
+
   function summaryBox(buttonHtml) {
     const t = cartTotals();
-    return `<aside class="panel"><h3 style="margin-top:0">خلاصه سفارش</h3>
+    const threshold = CFG.freeShippingThreshold || 2000000;
+    const progress = Math.min(100, Math.round((t.subtotal - t.discount) / threshold * 100));
+    const remaining = threshold - (t.subtotal - t.discount);
+    return `<aside class="panel summary-box"><h3>خلاصه سفارش</h3>
       <div class="summary-row"><span>قیمت کالاها (${faNum(cartCount())})</span><b>${money(t.subtotal)}</b></div>
-      <div class="summary-row"><span>تخفیف کد</span><b style="color:var(--red)">${money(t.discount)}</b></div>
+      <div class="summary-row"><span>تخفیف کد</span><b class="summary-discount">${money(t.discount)}</b></div>
       <div class="summary-row"><span>هزینه ارسال</span><b>${t.shipping?money(t.shipping):"رایگان"}</b></div>
+      ${t.subtotal?`<div class="ship-progress">
+        <div class="ship-progress-bar"><span style="width:${progress}%"></span></div>
+        <small>${remaining>0?`با ${money(remaining)} خرید بیشتر، ارسال رایگان می‌شود`:"ارسال سفارش شما رایگان است"}</small></div>`:""}
       <div class="summary-row total"><span>مبلغ قابل پرداخت</span><span>${money(t.total)}</span></div>
-      <p style="color:var(--muted);font-size:12px">پرداخت آنلاین نداریم؛ هنگام تحویل پرداخت کنید یا فروشگاه برای هماهنگی تماس می‌گیرد.</p>
-      ${buttonHtml}</aside>`;
+      <p class="summary-note">${icon("wallet","icon icon-sm")} پرداخت آنلاین نداریم؛ هنگام تحویل پرداخت کنید یا فروشگاه برای هماهنگی تماس می‌گیرد.</p>
+      ${buttonHtml}
+      <ul class="buy-trust">
+        <li>${icon("shield","icon icon-sm")} ضمانت اصالت کالا</li>
+        <li>${icon("refresh","icon icon-sm")} ۷ روز مهلت بازگشت</li>
+      </ul></aside>`;
   }
   function cartView() {
-    if (!state.cart.length) return `${header()}<main class="container"><div class="empty panel" style="margin:30px 0">
-      <div class="big">🛒</div><h2>سبد خرید شما خالی است</h2><p>از پیشنهادهای شگفت‌انگیز A-Shop شروع کنید.</p>
+    if (!state.cart.length) return `${header()}<main class="container"><div class="empty panel empty-page">
+      <span class="empty-icon">${icon("cart")}</span><h2>سبد خرید شما خالی است</h2>
+      <p>از پیشنهادهای شگفت‌انگیز A-Shop شروع کنید.</p>
       <a class="btn btn-primary" href="#/catalog?discount=1">مشاهده تخفیف‌ها</a></div></main>${footer()}`;
     return `${header()}<main class="container">
-      <div class="breadcrumbs"><a href="#/">A-Shop</a> / سبد خرید</div>
-      <div class="two-col"><section class="panel"><h2 style="margin-top:0">سبد خرید شما</h2>
+      <div class="breadcrumbs"><a href="#/">A-Shop</a> ${icon("chevron","icon icon-xs")} سبد خرید</div>
+      <h1 class="page-title">سبد خرید <span class="page-title-count">${faNum(cartCount())} کالا</span></h1>
+      <div class="two-col"><section class="panel cart-panel">
         ${state.cart.map(i=>{const p=productById(i.id); if(!p)return""; return `<article class="cart-item">
           <a class="cart-thumb" href="#/product/${p.id}">${visual(p)}</a>
-          <div><a href="#/product/${p.id}"><b>${esc(p.name)}</b></a>
-            <div style="color:var(--muted)">${esc(i.variant||p.variants[0]||"")} · ${esc(p.warranty)}</div>
-            <div style="color:var(--green);font-weight:700">${p.stock>0?"موجود در انبار":"ناموجود"}</div>
-            <div class="qty"><button data-action="qty" data-id="${p.id}" data-variant="${esc(i.variant)}" data-delta="1">+</button>
-              <span>${faNum(i.qty)}</span>
-              <button data-action="qty" data-id="${p.id}" data-variant="${esc(i.variant)}" data-delta="-1">−</button></div>
-            <button class="btn btn-ghost btn-sm" data-action="remove-cart" data-id="${p.id}" data-variant="${esc(i.variant)}">حذف</button>
-            <button class="btn btn-ghost btn-sm" data-action="save-later" data-id="${p.id}" data-variant="${esc(i.variant)}">انتقال به علاقه‌مندی‌ها</button>
-          </div><div class="cart-side"><b>${money(p.price*i.qty)}</b>
-            ${p.discount?`<div class="old-price">${faNum(p.oldPrice*i.qty)}</div>`:""}</div></article>`}).join("")}
-        <form id="coupon-form" style="display:flex;gap:8px;margin-top:18px">
-          <input class="input" name="code" placeholder="کد تخفیف؛ مثلاً ASHOP10" value="${esc(state.coupon||"")}">
+          <div class="cart-info"><a class="cart-name" href="#/product/${p.id}"><bdi>${esc(p.name)}</bdi></a>
+            <div class="cart-sub"><bdi>${esc(i.variant||p.variants[0]||"")}</bdi> · ${esc(p.warranty)}</div>
+            <div class="${p.stock>0?"stock-ok":"stock-out"}">${p.stock>0?"موجود در انبار":"ناموجود"}</div>
+            <div class="cart-controls">
+              <span class="qty"><button data-action="qty" data-id="${p.id}" data-variant="${esc(i.variant)}" data-delta="1" aria-label="افزایش تعداد">+</button>
+                <span>${faNum(i.qty)}</span>
+                <button data-action="qty" data-id="${p.id}" data-variant="${esc(i.variant)}" data-delta="-1" aria-label="کاهش تعداد">−</button></span>
+              <button class="btn btn-ghost btn-sm" data-action="remove-cart" data-id="${p.id}" data-variant="${esc(i.variant)}">${icon("trash","icon icon-sm")} حذف</button>
+              <button class="btn btn-ghost btn-sm" data-action="save-later" data-id="${p.id}" data-variant="${esc(i.variant)}">${icon("heart","icon icon-sm")} انتقال به علاقه‌مندی‌ها</button>
+            </div></div>
+          <div class="cart-side"><b>${money(p.price*i.qty)}</b>
+            ${p.discount?`<div class="old-price">${faNum(p.oldPrice*i.qty)}</div>
+            <span class="discount">٪${faNum(p.discount)}</span>`:""}</div></article>`}).join("")}
+        <form id="coupon-form" class="inline-form coupon-form">
+          <input class="input" name="code" placeholder="کد تخفیف؛ مثلاً ASHOP10" value="${esc(state.coupon||"")}" aria-label="کد تخفیف">
           <button class="btn">اعمال کد</button></form>
-        <p style="color:var(--muted);font-size:12px">کدهای فعال نمایشی: ASHOP10، WELCOME5، STUDENT15</p>
+        <p class="form-hint">کدهای فعال نمایشی: <bdi>ASHOP10</bdi>، <bdi>WELCOME5</bdi>، <bdi>STUDENT15</bdi></p>
       </section>
-      ${summaryBox('<a class="btn btn-primary btn-block" href="#/checkout">ادامه و ثبت سفارش</a>')}
+      ${summaryBox('<a class="btn btn-primary btn-block btn-buy" href="#/checkout">ادامه و ثبت سفارش</a>')}
       </div></main>${footer()}`;
   }
   function checkoutView() {
@@ -391,13 +611,16 @@
     const a = state.addresses[0] || {};
     const name = state.profile?.display_name || state.user?.displayName || "";
     return `${header()}<main class="container">
-      <div class="breadcrumbs"><a href="#/">A-Shop</a> / <a href="#/cart">سبد خرید</a> / ثبت سفارش</div>
-      <div class="steps"><span class="step">سبد خرید</span><span class="step active">اطلاعات ارسال و پرداخت</span><span class="step">ثبت نهایی</span></div>
-      ${state.user?"":`<div class="panel" style="margin-bottom:14px;border-color:#ffd6de;background:#fff8f9">
-        برای ثبت سفارش واقعی وارد حساب شوید. <a href="#/auth" style="color:var(--red);font-weight:900">ورود یا ثبت‌نام</a>
-        <span style="color:var(--muted)">(در حالت نمایشی محلی، سفارش مهمان هم ثبت می‌شود.)</span></div>`}
+      <div class="breadcrumbs"><a href="#/">A-Shop</a> ${icon("chevron","icon icon-xs")} <a href="#/cart">سبد خرید</a> ${icon("chevron","icon icon-xs")} ثبت سفارش</div>
+      <div class="steps">
+        <span class="step step-done">${icon("check","icon icon-sm")} سبد خرید</span>
+        <span class="step active"><span class="step-num">۲</span> اطلاعات ارسال و پرداخت</span>
+        <span class="step"><span class="step-num">۳</span> ثبت نهایی</span></div>
+      ${state.user?"":`<div class="panel notice-panel">${icon("user")}
+        <span>برای ثبت سفارش واقعی وارد حساب شوید. <a href="#/auth">ورود یا ثبت‌نام</a>
+        <small>(در حالت نمایشی محلی، سفارش مهمان هم ثبت می‌شود.)</small></span></div>`}
       <form id="checkout-form"><div class="two-col">
-        <section class="panel"><h2 style="margin-top:0">نشانی و زمان ارسال</h2>
+        <section class="panel checkout-panel"><h2 class="panel-title">${icon("pin")} نشانی و زمان ارسال</h2>
           <div class="form-grid">
             <label class="field"><span>نام گیرنده *</span><input class="input" name="recipient" required value="${esc(a.recipient||name)}"></label>
             <label class="field"><span>شماره موبایل *</span><input class="input" name="phone" required inputmode="tel" placeholder="0912..." value="${esc(a.phone||state.profile?.phone||"")}"></label>
@@ -410,83 +633,122 @@
               <option>فردا، ساعت ۱۵ تا ۱۸</option><option>پس‌فردا، ساعت ۹ تا ۱۲</option></select></label>
             <label class="field full"><span>توضیح سفارش</span><input class="input" name="note" placeholder="اختیاری"></label>
           </div>
-          <h3>روش پرداخت</h3><div class="form-grid">
+          <h3 class="panel-subtitle">${icon("wallet")} روش پرداخت</h3><div class="form-grid">
             <label class="radio-card"><input type="radio" name="payment" value="on_delivery" checked>
-              <span><b>پرداخت هنگام تحویل</b><br><small style="color:var(--muted)">نقدی یا کارت‌خوان نزد مأمور ارسال</small></span></label>
+              <span class="radio-icon">${icon("card")}</span>
+              <span><b>پرداخت هنگام تحویل</b><small>نقدی یا کارت‌خوان نزد مأمور ارسال</small></span>
+              <span class="radio-check">${icon("check","icon icon-sm")}</span></label>
             <label class="radio-card"><input type="radio" name="payment" value="store_contact">
-              <span><b>ثبت سفارش و تماس فروشگاه</b><br><small style="color:var(--muted)">کارشناس A-Shop برای هماهنگی تماس می‌گیرد</small></span></label>
+              <span class="radio-icon">${icon("headset")}</span>
+              <span><b>ثبت سفارش و تماس فروشگاه</b><small>کارشناس A-Shop برای هماهنگی تماس می‌گیرد</small></span>
+              <span class="radio-check">${icon("check","icon icon-sm")}</span></label>
           </div>
-          <h3>کالاهای سفارش</h3>${state.cart.map(i=>{const p=productById(i.id);return p?`<div class="summary-row"><span>${esc(p.name)} × ${faNum(i.qty)}</span><b>${money(p.price*i.qty)}</b></div>`:""}).join("")}
+          <h3 class="panel-subtitle">${icon("box")} کالاهای سفارش</h3>
+          <div class="checkout-items">${state.cart.map(i=>{const p=productById(i.id);return p?`
+            <div class="checkout-item"><a class="checkout-thumb" href="#/product/${p.id}">${visual(p)}</a>
+            <span class="checkout-item-name"><bdi>${esc(p.name)}</bdi><small>تعداد: ${faNum(i.qty)}</small></span>
+            <b>${money(p.price*i.qty)}</b></div>`:""}).join("")}</div>
         </section>
-        ${summaryBox('<button class="btn btn-primary btn-block" type="submit" id="place-order-btn">ثبت نهایی سفارش</button>')}
+        ${summaryBox('<button class="btn btn-primary btn-block btn-buy" type="submit" id="place-order-btn">ثبت نهایی سفارش</button>')}
       </div></form></main>${footer()}`;
   }
   function successView(code) {
     const order = state.orders.find(o=>o.tracking_code===code || o.trackingCode===code);
-    return `${header()}<main class="container"><section class="panel" style="max-width:720px;margin:36px auto;text-align:center;padding:42px">
-      <div style="width:82px;height:82px;margin:0 auto 16px;border-radius:50%;background:#e7f7f0;color:var(--green);display:grid;place-items:center">${icon("check")}</div>
+    return `${header()}<main class="container"><section class="panel success-panel">
+      <span class="success-icon">${icon("check")}</span>
       <h1>سفارش شما ثبت شد</h1>
-      <p>کد پیگیری سفارش:</p><div style="font-size:28px;font-weight:900;direction:ltr">${esc(code)}</div>
-      ${order?`<p>مبلغ سفارش: <b>${money(order.total)}</b> · روش پرداخت: <b>${order.payment_method==="store_contact"?"تماس فروشگاه":"پرداخت هنگام تحویل"}</b></p>`:""}
-      <p style="color:var(--muted)">وضعیت سفارش را در حساب کاربری دنبال کنید. برای پرداخت هنگام تحویل، مبلغ را آماده داشته باشید.</p>
-      <a class="btn btn-primary" href="#/account/orders">مشاهده سفارش‌ها</a>
-      <a class="btn" href="#/">بازگشت به فروشگاه</a></section></main>${footer()}`;
+      <p class="success-sub">از خرید شما سپاسگزاریم. کد پیگیری سفارش را نگه دارید:</p>
+      <div class="tracking-code" dir="ltr">${esc(code)}</div>
+      ${order?`<div class="success-rows">
+        <div class="summary-row"><span>مبلغ سفارش</span><b>${money(order.total)}</b></div>
+        <div class="summary-row"><span>روش پرداخت</span><b>${order.payment_method==="store_contact"?"تماس فروشگاه":"پرداخت هنگام تحویل"}</b></div></div>`:""}
+      <p class="form-hint">وضعیت سفارش را در حساب کاربری دنبال کنید. برای پرداخت هنگام تحویل، مبلغ را آماده داشته باشید.</p>
+      <div class="success-actions"><a class="btn btn-primary" href="#/account/orders">مشاهده سفارش‌ها</a>
+      <a class="btn" href="#/">بازگشت به فروشگاه</a></div></section></main>${footer()}`;
   }
 
   /* ------------------------------------------------ auth & account */
+
   function authView() {
     if (state.user) { location.hash = "#/account"; return ""; }
-    return `${header()}<main class="container"><section class="panel auth-wrap">
-      <div style="text-align:center"><span class="logo-mark" style="margin:0 auto">A</span>
-      <h1>ورود به A-Shop</h1><p style="color:var(--muted)">برای خرید سریع‌تر، پیگیری سفارش و علاقه‌مندی‌ها وارد شوید.</p></div>
-      <div class="tabs"><button class="active" data-action="auth-tab" data-tab="email">ایمیل و رمز</button>
-      <button data-action="auth-tab" data-tab="otp">موبایل و کد پیامکی</button></div>
-      <div id="auth-email">
-        <form id="login-form"><label class="field"><span>ایمیل</span><input class="input" name="email" type="email" required dir="ltr"></label>
-        <label class="field" style="margin-top:12px"><span>رمز عبور</span><input class="input" name="password" type="password" required minlength="6" dir="ltr"></label>
-        <button class="btn btn-primary btn-block" style="margin-top:16px">ورود</button></form>
-        <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
-        <form id="signup-form"><h3>ساخت حساب جدید</h3>
-        <label class="field"><span>نام و نام خانوادگی</span><input class="input" name="name" required></label>
-        <label class="field" style="margin-top:12px"><span>ایمیل</span><input class="input" name="email" type="email" required dir="ltr"></label>
-        <label class="field" style="margin-top:12px"><span>رمز عبور</span><input class="input" name="password" type="password" required minlength="8" dir="ltr"></label>
-        <button class="btn btn-block" style="margin-top:16px">ثبت‌نام</button></form>
+    return `${header()}<main class="container">
+    <section class="panel auth-wrap">
+      <div class="auth-visual">${photo("hero-flatlay.webp","خرید کالای دیجیتال از A-Shop")}
+        <div class="auth-visual-copy"><span class="logo-mark">A</span>
+          <h2>خرید هوشمند کالای دیجیتال</h2>
+          <p>گارانتی معتبر، ارسال سریع و پرداخت هنگام تحویل؛ بدون درگاه آنلاین.</p>
+          <ul class="buy-trust buy-trust-light">
+            <li>${icon("shield","icon icon-sm")} ضمانت اصالت کالا</li>
+            <li>${icon("truck","icon icon-sm")} ارسال به سراسر ایران</li>
+            <li>${icon("refresh","icon icon-sm")} ۷ روز مهلت بازگشت</li>
+          </ul></div></div>
+      <div class="auth-form-side">
+        <div class="auth-head"><h1>ورود به A-Shop</h1>
+        <p>برای خرید سریع‌تر، پیگیری سفارش و علاقه‌مندی‌ها وارد شوید.</p></div>
+        <div class="tabs"><button class="active" data-action="auth-tab" data-tab="email">${icon("mail","icon icon-sm")} ایمیل و رمز</button>
+        <button data-action="auth-tab" data-tab="otp">${icon("phone","icon icon-sm")} موبایل و کد پیامکی</button></div>
+        <div id="auth-email">
+          <form id="login-form"><label class="field"><span>ایمیل</span><input class="input" name="email" type="email" required dir="ltr" autocomplete="email"></label>
+          <label class="field field-gap"><span>رمز عبور</span><input class="input" name="password" type="password" required minlength="6" dir="ltr" autocomplete="current-password"></label>
+          <button class="btn btn-primary btn-block btn-buy field-gap">ورود</button></form>
+          <div class="auth-divider"><span>حساب ندارید؟</span></div>
+          <form id="signup-form"><h3 class="auth-subtitle">ساخت حساب جدید</h3>
+          <label class="field"><span>نام و نام خانوادگی</span><input class="input" name="name" required autocomplete="name"></label>
+          <label class="field field-gap"><span>ایمیل</span><input class="input" name="email" type="email" required dir="ltr" autocomplete="email"></label>
+          <label class="field field-gap"><span>رمز عبور</span><input class="input" name="password" type="password" required minlength="8" dir="ltr" autocomplete="new-password"></label>
+          <button class="btn btn-block field-gap">ثبت‌نام</button></form>
+        </div>
+        <div id="auth-otp" hidden>
+          <form id="otp-send-form"><label class="field"><span>شماره موبایل</span>
+          <input class="input" name="phone" required inputmode="tel" placeholder="09123456789" dir="ltr" autocomplete="tel"></label>
+          <button class="btn btn-primary btn-block btn-buy field-gap">ارسال کد پیامکی</button>
+          <p class="form-hint">در پلن رایگان، ماهانه ۱۰ پیامک OTP فعال است؛ برای ارائه، حساب آزمایشی آماده توصیه می‌شود.</p></form>
+          <form id="otp-verify-form" hidden><label class="field"><span>کد ۶ رقمی</span>
+          <input class="input input-otp" name="token" required inputmode="numeric" maxlength="6" dir="ltr" autocomplete="one-time-code"></label>
+          <button class="btn btn-primary btn-block btn-buy field-gap">تأیید و ورود</button></form>
+        </div>
+        <div class="auth-divider"><span>یا</span></div>
+        <button class="btn btn-block" data-action="demo-login">${icon("user","icon icon-sm")} ورود با حساب آزمایشی استاد</button>
+        <p class="form-hint form-hint-center">حساب آزمایشی واقعی پس از اجرای SQL در پنل آریانت ساخته می‌شود؛ اگر بک‌اند در دسترس نباشد، ورود نمایشی محلی فعال می‌شود.</p>
       </div>
-      <div id="auth-otp" hidden>
-        <form id="otp-send-form"><label class="field"><span>شماره موبایل</span>
-        <input class="input" name="phone" required inputmode="tel" placeholder="09123456789" dir="ltr"></label>
-        <button class="btn btn-primary btn-block" style="margin-top:16px">ارسال کد پیامکی</button>
-        <p style="color:var(--muted);font-size:12px">در پلن رایگان، ماهانه ۱۰ پیامک OTP فعال است؛ برای ارائه، حساب آزمایشی آماده توصیه می‌شود.</p></form>
-        <form id="otp-verify-form" hidden><label class="field"><span>کد ۶ رقمی</span>
-        <input class="input" name="token" required inputmode="numeric" maxlength="6" dir="ltr"></label>
-        <button class="btn btn-primary btn-block" style="margin-top:16px">تأیید و ورود</button></form>
-      </div>
-      <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
-      <button class="btn btn-block" data-action="demo-login">ورود با حساب آزمایشی استاد</button>
-      <p style="color:var(--muted);font-size:12px;text-align:center">حساب آزمایشی واقعی پس از اجرای SQL در پنل آریانت ساخته می‌شود؛ اگر بک‌اند در دسترس نباشد، ورود نمایشی محلی فعال می‌شود.</p>
     </section></main>${footer()}`;
   }
+
   const ORDER_STATUS = {registered:["ثبت‌شده","amber"],confirmed:["تأییدشده",""],preparing:["در حال آماده‌سازی",""],shipped:["ارسال‌شده",""],delivered:["تحویل‌شده","green"],cancelled:["لغوشده","red"]};
+
   function accountView(tab="profile") {
     if (!state.user) { location.hash="#/auth"; return ""; }
     const name = state.profile?.display_name || state.user.displayName || "کاربر A-Shop";
     let body = "";
     if (tab==="orders") {
-      body = `<h2>سفارش‌های من</h2>${state.orders.length?state.orders.map(o=>`<article class="order-card">
-        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><b dir="ltr">${esc(o.tracking_code||o.trackingCode)}</b>
+      body = `<h2 class="panel-title">${icon("box")} سفارش‌های من</h2>${state.orders.length?state.orders.map(o=>`<article class="order-card">
+        <div class="order-head"><b dir="ltr">${esc(o.tracking_code||o.trackingCode)}</b>
         <span class="pill ${ORDER_STATUS[o.status]?.[1]||""}">${ORDER_STATUS[o.status]?.[0]||esc(o.status)}</span>
-        <span style="margin-inline-start:auto"><b>${money(o.total)}</b></span></div>
-        <div style="color:var(--muted)">${esc(o.created_at?new Date(o.created_at).toLocaleDateString("fa-IR"):"")} ·
+        <span class="order-total">${money(o.total)}</span></div>
+        <div class="order-meta">${esc(o.created_at?new Date(o.created_at).toLocaleDateString("fa-IR"):"")} ·
         ${o.payment_method==="store_contact"?"تماس فروشگاه":"پرداخت هنگام تحویل"}</div>
-        ${(o.items||o.order_items||[]).map(i=>`<div class="summary-row"><span>${esc(i.product_name||productById(i.id)?.name||i.id)} × ${faNum(i.qty)}</span><span>${money((i.unit_price||productById(i.id)?.price||0)*i.qty)}</span></div>`).join("")}
-      </article>`).join(""):'<div class="empty"><h3>هنوز سفارشی ثبت نکرده‌اید</h3><a class="btn btn-primary" href="#/catalog">شروع خرید</a></div>'}`;
+        ${(o.items||o.order_items||[]).map(i=>{const p=productById(i.id);return `<div class="checkout-item">
+          ${p?`<a class="checkout-thumb" href="#/product/${p.id}">${visual(p)}</a>`:""}
+          <span class="checkout-item-name"><bdi>${esc(i.product_name||p?.name||i.id)}</bdi><small>تعداد: ${faNum(i.qty)}</small></span>
+          <span>${money((i.unit_price||p?.price||0)*i.qty)}</span></div>`}).join("")}
+      </article>`).join(""):`<div class="empty empty-inline"><span class="empty-icon">${icon("box")}</span>
+        <h3>هنوز سفارشی ثبت نکرده‌اید</h3><p>اولین خریدتان را از تخفیف‌های امروز شروع کنید.</p>
+        <a class="btn btn-primary" href="#/catalog">شروع خرید</a></div>`}`;
     } else if (tab==="favorites") {
       const items = state.favorites.map(productById).filter(Boolean);
-      body = `<h2>علاقه‌مندی‌ها</h2>${items.length?`<div class="product-grid" style="grid-template-columns:repeat(3,1fr)">${items.map(productCard).join("")}</div>`:'<div class="empty"><h3>لیست علاقه‌مندی‌ها خالی است</h3></div>'}`;
+      body = `<h2 class="panel-title">${icon("heart")} علاقه‌مندی‌ها</h2>${items.length
+        ? `<div class="product-grid product-grid-account">${items.map(productCard).join("")}</div>`
+        : `<div class="empty empty-inline"><span class="empty-icon">${icon("heart")}</span>
+           <h3>لیست علاقه‌مندی‌ها خالی است</h3><p>با دکمه قلب روی هر کالا، آن را اینجا نگه دارید.</p>
+           <a class="btn btn-primary" href="#/catalog">مشاهده کالاها</a></div>`}`;
     } else if (tab==="addresses") {
-      body = `<h2>نشانی‌ها</h2>${state.addresses.map(a=>`<article class="order-card"><b>${esc(a.recipient)}</b>
-        <div>${esc(a.province||"")}، ${esc(a.city)}، ${esc(a.address)}</div><div style="color:var(--muted)">${esc(a.phone)} ${a.postal_code||a.postal?"· کد پستی "+esc(a.postal_code||a.postal):""}</div></article>`).join("")||'<p style="color:var(--muted)">نشانی ذخیره‌شده‌ای ندارید؛ هنگام ثبت سفارش نشانی ذخیره می‌شود.</p>'}
-        <form id="address-form" class="form-grid" style="margin-top:18px">
+      body = `<h2 class="panel-title">${icon("pin")} نشانی‌ها</h2>${state.addresses.map(a=>`<article class="order-card address-card">
+        <span class="address-icon">${icon("pin")}</span><span><b>${esc(a.recipient)}</b>
+        <span class="address-line">${esc(a.province||"")}، ${esc(a.city)}، ${esc(a.address)}</span>
+        <small>${esc(a.phone)} ${a.postal_code||a.postal?"· کد پستی "+esc(a.postal_code||a.postal):""}</small></span></article>`).join("")
+        ||'<p class="form-hint">نشانی ذخیره‌شده‌ای ندارید؛ هنگام ثبت سفارش نشانی ذخیره می‌شود.</p>'}
+        <h3 class="panel-subtitle">${icon("plus")} افزودن نشانی جدید</h3>
+        <form id="address-form" class="form-grid">
         <label class="field"><span>گیرنده</span><input class="input" name="recipient" required></label>
         <label class="field"><span>موبایل</span><input class="input" name="phone" required></label>
         <label class="field"><span>استان</span><input class="input" name="province"></label>
@@ -494,75 +756,100 @@
         <label class="field full"><span>نشانی</span><input class="input" name="address" required></label>
         <button class="btn btn-primary">افزودن نشانی</button></form>`;
     } else {
-      body = `<h2>پروفایل من</h2><form id="profile-form" class="form-grid">
+      body = `<h2 class="panel-title">${icon("user")} پروفایل من</h2><form id="profile-form" class="form-grid">
         <label class="field"><span>نام نمایشی</span><input class="input" name="name" value="${esc(name)}"></label>
         <label class="field"><span>ایمیل</span><input class="input" value="${esc(state.profile?.email||state.user.email||"")}" disabled dir="ltr"></label>
         <label class="field"><span>موبایل</span><input class="input" name="phone" value="${esc(state.profile?.phone||state.user.phone||"")}"></label>
         <label class="field"><span>نوع حساب</span><input class="input" value="${isAdmin()?"مدیر فروشگاه":"مشتری"}" disabled></label>
         <button class="btn btn-primary">ذخیره تغییرات</button></form>
-        <div class="admin-stats" style="grid-template-columns:repeat(3,1fr);margin-top:22px">
-          <div class="stat"><b>${faNum(state.orders.length)}</b><span>سفارش</span></div>
-          <div class="stat"><b>${faNum(state.favorites.length)}</b><span>علاقه‌مندی</span></div>
-          <div class="stat"><b>${faNum(cartCount())}</b><span>کالا در سبد</span></div></div>`;
+        <div class="admin-stats account-stats">
+          <a class="stat" href="#/account/orders"><span class="stat-icon">${icon("box")}</span><b>${faNum(state.orders.length)}</b><span>سفارش</span></a>
+          <a class="stat" href="#/account/favorites"><span class="stat-icon">${icon("heart")}</span><b>${faNum(state.favorites.length)}</b><span>علاقه‌مندی</span></a>
+          <a class="stat" href="#/cart"><span class="stat-icon">${icon("cart")}</span><b>${faNum(cartCount())}</b><span>کالا در سبد</span></a></div>`;
     }
-    return `${header()}<main class="container"><div class="breadcrumbs"><a href="#/">A-Shop</a> / حساب کاربری</div>
+    return `${header()}<main class="container"><div class="breadcrumbs"><a href="#/">A-Shop</a> ${icon("chevron","icon icon-xs")} حساب کاربری</div>
       <div class="account-layout"><aside class="panel side-menu">
-        <div style="padding:8px 12px 16px"><b>${esc(name)}</b><div style="color:var(--muted);font-size:12px" dir="ltr">${esc(state.user.email||state.user.phone||"")}</div></div>
+        <div class="account-who"><span class="avatar avatar-lg">${esc(String(name).trim().charAt(0)||"ک")}</span>
+          <span><b>${esc(name)}</b><small dir="ltr">${esc(state.user.email||state.user.phone||"")}</small></span></div>
         <a class="${tab==="profile"?"active":""}" href="#/account">${icon("user")} پروفایل</a>
         <a class="${tab==="orders"?"active":""}" href="#/account/orders">${icon("box")} سفارش‌ها</a>
         <a class="${tab==="favorites"?"active":""}" href="#/account/favorites">${icon("heart")} علاقه‌مندی‌ها</a>
         <a class="${tab==="addresses"?"active":""}" href="#/account/addresses">${icon("pin")} نشانی‌ها</a>
         ${isAdmin()?`<a href="#/admin">${icon("grid")} پنل مدیریت</a>`:""}
         <button data-action="logout">${icon("x")} خروج از حساب</button></aside>
-      <section class="panel">${body}</section></div></main>${footer()}`;
+      <section class="panel account-panel">${body}</section></div></main>${footer()}`;
   }
+
+
   function guideView() {
     const posts=[
-      ["راهنمای خرید گوشی در ۲۰۲۶","اول بودجه و اولویت را مشخص کنید: دوربین، باتری، نمایشگر یا قدرت پردازش. برای استفاده روزمره، میان‌رده‌های جدید معمولاً بهترین ارزش خرید را دارند؛ پرچم‌دارها برای دوربین و عملکرد طولانی‌مدت مناسب‌ترند.",210],
-      ["لپ‌تاپ دانشجویی یا گیمینگ؟","دانشجو به وزن کم، باتری و SSD سریع نیاز دارد. لپ‌تاپ گیمینگ کارت گرافیک جدا و خنک‌کننده قوی‌تر دارد، اما سنگین‌تر است و باتری کوتاه‌تری دارد.",150],
-      ["هدفون حذف نویز چطور کار می‌کند؟","میکروفون‌ها صدای محیط را می‌گیرند و موج مخالف تولید می‌کنند. کیفیت ANC، راحتی روی گوش و عمر باتری را هم‌زمان بررسی کنید.",285],
-      ["خرید امن از فروشگاه اینترنتی","گارانتی، مهلت بازگشت، مشخصات دقیق و امکان پرداخت هنگام تحویل را بررسی کنید و کد پیگیری سفارش را نگه دارید.",20]];
-    return `${header()}<main class="container"><div class="breadcrumbs"><a href="#/">A-Shop</a> / راهنمای خرید</div>
-      <h1>مجله و راهنمای خرید A-Shop</h1><div class="articles" style="grid-template-columns:repeat(2,1fr)">
-      ${posts.map(p=>`<article class="article"><div class="article-art">${deviceShape("accessory",p[2],p[0])}</div>
-      <div class="article-body"><h3>${p[0]}</h3><p>${p[1]}</p></div></article>`).join("")}</div>
-      <div style="height:30px"></div></main>${footer()}`;
+      ["راهنمای خرید گوشی در ۲۰۲۶","اول بودجه و اولویت را مشخص کنید: دوربین، باتری، نمایشگر یا قدرت پردازش. برای استفاده روزمره، میان‌رده‌های جدید معمولاً بهترین ارزش خرید را دارند؛ پرچم‌دارها برای دوربین و عملکرد طولانی‌مدت مناسب‌ترند.","mobile-phone-hand.webp","موبایل و تبلت"],
+      ["لپ‌تاپ دانشجویی یا گیمینگ؟","دانشجو به وزن کم، باتری و SSD سریع نیاز دارد. لپ‌تاپ گیمینگ کارت گرافیک جدا و خنک‌کننده قوی‌تر دارد، اما سنگین‌تر است و باتری کوتاه‌تری دارد.","laptop-ultrabook-window.webp","لپ‌تاپ"],
+      ["هدفون حذف نویز چطور کار می‌کند؟","میکروفون‌ها صدای محیط را می‌گیرند و موج مخالف تولید می‌کنند. کیفیت ANC، راحتی روی گوش و عمر باتری را هم‌زمان بررسی کنید.","audio-headphones-desk.webp","صدا"],
+      ["خرید امن از فروشگاه اینترنتی","گارانتی، مهلت بازگشت، مشخصات دقیق و امکان پرداخت هنگام تحویل را بررسی کنید و کد پیگیری سفارش را نگه دارید.","hero-desk-topdown.webp","خرید امن"]];
+    return `${header()}<main class="container"><div class="breadcrumbs"><a href="#/">A-Shop</a> ${icon("chevron","icon icon-xs")} راهنمای خرید</div>
+      <div class="guide-hero"><div><span class="eyebrow eyebrow-dark">${icon("bolt","icon icon-sm")} مجله A-Shop</span>
+      <h1>مجله و راهنمای خرید A-Shop</h1>
+      <p>قبل از خرید، هوشمندانه‌تر انتخاب کنید؛ راهنماهای کوتاه و کاربردی برای کالای دیجیتال.</p></div>
+      ${photo("hero-gadgets-minimal.webp","مجله و راهنمای خرید A-Shop","guide-hero-img")}</div>
+      <div class="articles articles-guide">
+      ${posts.map(p=>`<article class="article"><div class="article-art">${photo(p[2],p[0])}</div>
+      <div class="article-body"><span class="pill">${p[3]}</span><h3>${p[0]}</h3><p>${p[1]}</p></div></article>`).join("")}</div>
+      <div class="guide-cta panel"><div><h2>آماده خرید هستید؟</h2>
+      <p>منتخب تخفیف‌های امروز را ببینید؛ پرداخت هنگام تحویل است.</p></div>
+      <a class="btn btn-primary" href="#/catalog?discount=1">مشاهده پیشنهادهای شگفت‌انگیز ${icon("arrow","icon icon-sm")}</a></div>
+    </main>${footer()}`;
   }
 
   /* ------------------------------------------------ admin */
+
   function adminView() {
-    if (!isAdmin()) return `${header()}<main class="container"><section class="panel auth-wrap" style="text-align:center">
-      <h1>پنل مدیریت A-Shop</h1><p style="color:var(--muted)">در حالت بک‌اند، فقط کاربری که در جدول profiles نقش admin دارد وارد می‌شود.
+    if (!isAdmin()) return `${header()}<main class="container"><section class="panel auth-wrap admin-gate">
+      <span class="empty-icon">${icon("shield")}</span>
+      <h1>پنل مدیریت A-Shop</h1><p>در حالت بک‌اند، فقط کاربری که در جدول profiles نقش admin دارد وارد می‌شود.
       برای نمایش کلاسی، حالت مدیریت محلی هم در دسترس است و داده‌هایش فقط در همین مرورگر ذخیره می‌شود.</p>
       <button class="btn btn-primary btn-block" data-action="demo-admin">ورود مدیر نمایشی محلی</button>
-      <a class="btn btn-block" style="margin-top:10px" href="#/auth">ورود با حساب مدیر واقعی</a></section></main>${footer()}`;
+      <a class="btn btn-block" href="#/auth">ورود با حساب مدیر واقعی</a></section></main>${footer()}`;
     const revenue = state.orders.filter(o=>o.status!=="cancelled").reduce((s,o)=>s+Number(o.total||0),0);
     const low = state.products.filter(p=>p.stock<=5).length;
-    return `${header()}<main class="container"><div class="breadcrumbs"><a href="#/">A-Shop</a> / پنل مدیریت
+    const stats = [
+      ["box", faNum(state.products.length), "محصول"],
+      ["cart", faNum(state.orders.length), "سفارش"],
+      ["chart", money(revenue), "فروش ثبت‌شده"],
+      ["tag", faNum(low), "محصول کم‌موجود یا ناموجود"]
+    ];
+    return `${header()}<main class="container"><div class="breadcrumbs"><a href="#/">A-Shop</a> ${icon("chevron","icon icon-xs")} پنل مدیریت
       <span class="pill ${state.backend==="online"?"green":"amber"}">${state.backend==="online"?"بک‌اند متصل":"حالت نمایشی محلی"}</span></div>
-      <div class="admin-stats">
-        <div class="stat"><b>${faNum(state.products.length)}</b><span>محصول</span></div>
-        <div class="stat"><b>${faNum(state.orders.length)}</b><span>سفارش</span></div>
-        <div class="stat"><b>${money(revenue)}</b><span>فروش ثبت‌شده</span></div>
-        <div class="stat"><b>${faNum(low)}</b><span>محصول کم‌موجود یا ناموجود</span></div></div>
-      <section class="panel" style="margin-bottom:16px"><div class="section-head"><h2>مدیریت محصولات</h2>
-        <button class="btn btn-primary btn-sm more" data-action="admin-new-product">افزودن محصول</button></div>
+      <h1 class="page-title">پنل مدیریت</h1>
+      <div class="admin-stats">${stats.map(s=>`<div class="stat"><span class="stat-icon">${icon(s[0])}</span>
+        <b>${s[1]}</b><span>${s[2]}</span></div>`).join("")}</div>
+      <section class="panel content-panel"><div class="section-head"><div class="section-titles">
+        <h2>مدیریت محصولات</h2><p>${faNum(state.products.length)} کالا در کاتالوگ</p></div>
+        <button class="btn btn-primary btn-sm btn-head-action" data-action="admin-new-product">${icon("plus","icon icon-sm")} افزودن محصول</button></div>
         <div class="table-wrap"><table class="data-table"><thead><tr><th>محصول</th><th>دسته</th><th>قیمت</th><th>موجودی</th><th>فروش</th><th>عملیات</th></tr></thead>
-        <tbody>${state.products.map(p=>`<tr><td><b>${esc(p.name)}</b><div style="color:var(--muted);font-size:12px">${esc(p.sku)}</div></td>
-          <td>${esc(p.categoryName)}</td><td>${money(p.price)}</td><td>${faNum(p.stock)}</td><td>${faNum(p.sold)}</td>
-          <td><button class="btn btn-sm" data-action="admin-edit-product" data-id="${p.id}">ویرایش</button>
-          <button class="btn btn-sm" data-action="admin-delete-product" data-id="${p.id}">حذف</button></td></tr>`).join("")}</tbody></table></div></section>
-      <section class="panel" style="margin-bottom:16px"><h2>مدیریت سفارش‌ها</h2>
+        <tbody>${state.products.map(p=>`<tr>
+          <td><span class="table-product"><span class="table-thumb">${visual(p)}</span>
+            <span><b><bdi>${esc(p.name)}</bdi></b><small><bdi>${esc(p.sku)}</bdi></small></span></span></td>
+          <td>${esc(p.categoryName)}</td><td class="table-price">${money(p.price)}</td>
+          <td><span class="pill ${p.stock===0?"red":p.stock<=5?"amber":"green"}">${faNum(p.stock)}</span></td>
+          <td>${faNum(p.sold)}</td>
+          <td><span class="table-actions">
+            <button class="btn btn-sm" data-action="admin-edit-product" data-id="${p.id}">ویرایش</button>
+            <button class="btn btn-sm btn-danger-ghost" data-action="admin-delete-product" data-id="${p.id}">حذف</button></span></td></tr>`).join("")}</tbody></table></div></section>
+      <section class="panel content-panel"><div class="section-head"><div class="section-titles">
+        <h2>مدیریت سفارش‌ها</h2><p>وضعیت هر سفارش را از همین‌جا تغییر دهید</p></div></div>
         ${state.orders.length?`<div class="table-wrap"><table class="data-table"><thead><tr><th>کد پیگیری</th><th>مبلغ</th><th>پرداخت</th><th>وضعیت</th></tr></thead>
-        <tbody>${state.orders.map(o=>`<tr><td dir="ltr"><b>${esc(o.tracking_code||o.trackingCode)}</b></td><td>${money(o.total)}</td>
+        <tbody>${state.orders.map(o=>`<tr><td dir="ltr"><b>${esc(o.tracking_code||o.trackingCode)}</b></td><td class="table-price">${money(o.total)}</td>
           <td>${o.payment_method==="store_contact"?"تماس فروشگاه":"هنگام تحویل"}</td>
-          <td><select class="input" data-action-change="order-status" data-id="${esc(o.id||o.tracking_code||o.trackingCode)}">
+          <td><select class="input input-status" data-action-change="order-status" data-id="${esc(o.id||o.tracking_code||o.trackingCode)}" aria-label="وضعیت سفارش">
           ${Object.entries(ORDER_STATUS).map(([k,v])=>`<option value="${k}" ${o.status===k?"selected":""}>${v[0]}</option>`).join("")}</select></td></tr>`).join("")}</tbody></table></div>`
-        :'<p style="color:var(--muted)">هنوز سفارشی ثبت نشده است.</p>'}</section>
-      <section class="panel" style="margin-bottom:30px"><h2>کدهای تخفیف</h2>
-        <div class="chip-row">${state.coupons.map(c=>`<span class="chip" dir="ltr">${esc(c.code)} · ${faNum(c.percent)}%</span>`).join("")}</div>
-        <p style="color:var(--muted)">در حالت بک‌اند، کدها از جدول coupons خوانده می‌شوند و مدیر می‌تواند در پنل آریانت آن‌ها را تغییر دهد.</p>
-        <button class="btn" data-action="reset-local-catalog">بازنشانی کاتالوگ نمایشی محلی</button></section>
+        :`<div class="empty empty-inline"><span class="empty-icon">${icon("box")}</span>
+          <h3>هنوز سفارشی ثبت نشده است</h3><p>سفارش‌های جدید اینجا نمایش داده می‌شوند.</p></div>`}</section>
+      <section class="panel content-panel"><div class="section-head"><div class="section-titles">
+        <h2>کدهای تخفیف</h2><p>کدهای فعال فروشگاه</p></div></div>
+        <div class="chip-row">${state.coupons.map(c=>`<span class="chip chip-coupon" dir="ltr">${icon("tag","icon icon-sm")} ${esc(c.code)} · ${faNum(c.percent)}%</span>`).join("")}</div>
+        <p class="form-hint">در حالت بک‌اند، کدها از جدول coupons خوانده می‌شوند و مدیر می‌تواند در پنل آریانت آن‌ها را تغییر دهد.</p>
+        <button class="btn" data-action="reset-local-catalog">${icon("refresh","icon icon-sm")} بازنشانی کاتالوگ نمایشی محلی</button></section>
     </main>${footer()}`;
   }
 
@@ -658,19 +945,26 @@
   }
 
   /* ------------------------------------------------ actions */
+
   function openCartDrawer() {
     const t = cartTotals();
     $("#overlay-root").innerHTML = `<div class="drawer-backdrop" data-action="close-overlay"></div>
-    <aside class="drawer"><div class="drawer-head"><b>سبد خرید (${faNum(cartCount())})</b>
-      <button class="icon-btn" data-action="close-overlay">${icon("x")}</button></div>
+    <aside class="drawer" aria-label="سبد خرید"><div class="drawer-head">
+      <b>${icon("cart")} سبد خرید <span class="drawer-count">${faNum(cartCount())} کالا</span></b>
+      <button class="icon-btn" data-action="close-overlay" aria-label="بستن">${icon("x")}</button></div>
       <div class="drawer-body">${state.cart.length?state.cart.map(i=>{const p=productById(i.id);return p?`
-        <div class="summary-row"><span>${esc(p.name)}<br><small style="color:var(--muted)">${faNum(i.qty)} × ${money(p.price)}</small></span>
-        <b>${money(p.price*i.qty)}</b></div>`:""}).join("")
-        :'<div class="empty"><h3>سبد خرید خالی است</h3></div>'}</div>
+        <div class="drawer-item"><a class="drawer-thumb" href="#/product/${p.id}" data-action="close-overlay">${visual(p)}</a>
+          <span class="drawer-item-info"><a href="#/product/${p.id}" data-action="close-overlay"><bdi>${esc(p.name)}</bdi></a>
+          <small>${faNum(i.qty)} × ${money(p.price)}</small>
+          <button class="btn btn-ghost btn-sm drawer-remove" data-action="remove-cart" data-id="${p.id}" data-variant="${esc(i.variant)}">${icon("trash","icon icon-sm")} حذف</button></span>
+          <b>${money(p.price*i.qty)}</b></div>`:""}).join("")
+        :`<div class="empty empty-inline"><span class="empty-icon">${icon("cart")}</span>
+          <h3>سبد خرید خالی است</h3><p>هنوز کالایی به سبد اضافه نکرده‌اید.</p></div>`}</div>
       <div class="drawer-foot"><div class="summary-row total"><span>مبلغ قابل پرداخت</span><span>${money(t.total)}</span></div>
-      <a class="btn btn-primary btn-block" href="#/checkout" data-action="close-overlay">ثبت سفارش</a>
-      <a class="btn btn-block" style="margin-top:8px" href="#/cart" data-action="close-overlay">مشاهده سبد</a></div></aside>`;
+      <a class="btn btn-primary btn-block btn-buy" href="#/checkout" data-action="close-overlay">ثبت سفارش</a>
+      <a class="btn btn-block drawer-view" href="#/cart" data-action="close-overlay">مشاهده سبد</a></div></aside>`;
   }
+
   function closeOverlay(){ $("#overlay-root").innerHTML=""; }
   function addToCart(id) {
     const p = productById(id); if (!p || p.stock===0) return;
@@ -734,11 +1028,14 @@
     if (m.includes("otp")||m.includes("token")) return "کد تأیید نادرست یا منقضی شده است.";
     return m || "خطای ناشناخته";
   }
+
   function productFormModal(p) {
     const isNew = !p;
     p = p || {id:"",name:"",brand:"",category:"mobile",price:1000000,oldPrice:1000000,discount:0,stock:10,rating:4.5,sold:0};
     $("#overlay-root").innerHTML = `<div class="modal"><form class="modal-card" id="admin-product-form" data-id="${esc(p.id)}">
-      <h2>${isNew?"افزودن محصول":"ویرایش محصول"}</h2><div class="form-grid">
+      <div class="modal-head"><h2>${isNew?"افزودن محصول":"ویرایش محصول"}</h2>
+      <button class="icon-btn" type="button" data-action="close-overlay" aria-label="بستن">${icon("x")}</button></div>
+      <div class="form-grid">
       <label class="field full"><span>نام محصول</span><input class="input" name="name" required value="${esc(p.name)}"></label>
       <label class="field"><span>برند</span><input class="input" name="brand" required value="${esc(p.brand)}"></label>
       <label class="field"><span>دسته</span><select class="input" name="category">
@@ -747,10 +1044,11 @@
       <label class="field"><span>قیمت قبل از تخفیف</span><input class="input" name="oldPrice" type="number" min="0" value="${p.oldPrice}"></label>
       <label class="field"><span>موجودی</span><input class="input" name="stock" type="number" min="0" required value="${p.stock}"></label>
       <label class="field"><span>امتیاز</span><input class="input" name="rating" type="number" min="0" max="5" step="0.1" value="${p.rating}"></label>
-      </div><div style="display:flex;gap:10px;margin-top:18px">
-      <button class="btn btn-primary" style="flex:1">ذخیره محصول</button>
+      </div><div class="modal-actions">
+      <button class="btn btn-primary modal-action-main">ذخیره محصول</button>
       <button class="btn" type="button" data-action="close-overlay">انصراف</button></div></form></div>`;
   }
+
   async function saveAdminProduct(form) {
     const fd = new FormData(form), oldId = form.dataset.id;
     const price=+fd.get("price"), oldPrice=+fd.get("oldPrice")||price;
@@ -766,8 +1064,7 @@
        category:cat.id,categoryName:cat.name,price,oldPrice,discount,stock:+fd.get("stock"),rating:+fd.get("rating")});
     try {
       if (state.backend==="online" && !isBackendUser() && !state.demoUser) {
-        btn.disabled=false; btn.textContent="ثبت نهایی سفارش";
-        toast("برای ثبت سفارش واقعی ابتدا وارد حساب شوید.","error");
+        toast("برای مدیریت واقعی ابتدا وارد حساب مدیر شوید.","error");
         location.hash="#/auth"; return;
       }
       if (isBackendUser() && state.backend==="online") {
@@ -812,10 +1109,12 @@
     else if (a==="clear-compare") { state.compare=[]; persistLocal(); render(false); }
     else if (a==="show-compare") {
       const items=state.compare.map(productById).filter(Boolean);
-      $("#overlay-root").innerHTML=`<div class="modal"><div class="modal-card" style="max-width:900px">
-        <div style="display:flex;justify-content:space-between"><h2>مقایسه کالاها</h2>
-        <button class="icon-btn" data-action="close-overlay">${icon("x")}</button></div>
-        <div class="table-wrap"><table class="data-table"><thead><tr><th>ویژگی</th>${items.map(p=>`<th>${esc(p.name)}</th>`).join("")}</tr></thead>
+      $("#overlay-root").innerHTML=`<div class="modal"><div class="modal-card modal-card-wide">
+        <div class="modal-head"><h2>${icon("scale")} مقایسه کالاها</h2>
+        <button class="icon-btn" data-action="close-overlay" aria-label="بستن">${icon("x")}</button></div>
+        <div class="table-wrap"><table class="data-table compare-table"><thead><tr><th>ویژگی</th>${items.map(p=>`<th>
+          <span class="compare-head"><span class="compare-thumb">${visual(p)}</span>
+          <a href="#/product/${p.id}" data-action="close-overlay"><bdi>${esc(p.name)}</bdi></a></span></th>`).join("")}</tr></thead>
         <tbody>${[["قیمت",p=>money(p.price)],["امتیاز",p=>faNum(p.rating)],["موجودی",p=>faNum(p.stock)],
           ["گارانتی",p=>p.warranty],["ویژگی شاخص",p=>p.features[0]||""]].map(row=>
           `<tr><th>${row[0]}</th>${items.map(p=>`<td>${esc(row[1](p))}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div></div>`;
@@ -885,11 +1184,13 @@
     else if (a==="write-review") {
       if(!state.user){toast("برای ثبت دیدگاه وارد شوید.","error");location.hash="#/auth";return;}
       $("#overlay-root").innerHTML=`<div class="modal"><form class="modal-card" id="review-form" data-id="${id}">
-        <h2>ثبت دیدگاه</h2><label class="field"><span>امتیاز</span><select class="input" name="rating">
+        <div class="modal-head"><h2>${icon("star")} ثبت دیدگاه</h2>
+        <button class="icon-btn" type="button" data-action="close-overlay" aria-label="بستن">${icon("x")}</button></div>
+        <label class="field"><span>امتیاز</span><select class="input" name="rating">
         <option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
-        <label class="field" style="margin-top:12px"><span>عنوان</span><input class="input" name="title" required></label>
-        <label class="field" style="margin-top:12px"><span>متن دیدگاه</span><textarea class="input" name="body" required rows="4"></textarea></label>
-        <div style="display:flex;gap:10px;margin-top:16px"><button class="btn btn-primary" style="flex:1">ثبت دیدگاه</button>
+        <label class="field field-gap"><span>عنوان</span><input class="input" name="title" required></label>
+        <label class="field field-gap"><span>متن دیدگاه</span><textarea class="input" name="body" required rows="4"></textarea></label>
+        <div class="modal-actions"><button class="btn btn-primary modal-action-main">ثبت دیدگاه</button>
         <button class="btn" type="button" data-action="close-overlay">انصراف</button></div></form></div>`;
     }
     else if (a==="admin-new-product") productFormModal(null);
@@ -997,9 +1298,12 @@
     if(!box)return;
     if(q.length<2){box.innerHTML="";return;}
     const hits=state.products.filter(p=>(p.name+" "+p.brand).toLowerCase().includes(q)).slice(0,6);
-    box.innerHTML=`<div class="search-suggest">${hits.length?hits.map(p=>
-      `<a href="#/product/${p.id}"><span>${esc(p.name)}</span><small>${money(p.price)}</small></a>`).join("")
-      :'<div style="padding:10px;color:var(--muted)">نتیجه‌ای پیدا نشد</div>'}</div>`;
+    box.innerHTML=`<div class="search-suggest">${hits.length
+      ? `<div class="suggest-title">${icon("search","icon icon-sm")} نتایج جستجو</div>` + hits.map(p=>
+        `<a class="suggest-item" href="#/product/${p.id}"><span class="suggest-thumb">${visual(p)}</span>
+         <span class="suggest-info"><bdi>${esc(p.name)}</bdi><small>${esc(p.categoryName)}</small></span>
+         <span class="suggest-price">${money(p.price)}</span></a>`).join("")
+      : '<div class="suggest-empty">نتیجه‌ای پیدا نشد</div>'}</div>`;
   });
 
   /* ------------------------------------------------ router */
@@ -1033,7 +1337,10 @@
     else if(parts[0]==="account")html=accountView(parts[1]||"profile");
     else if(parts[0]==="admin")html=adminView();
     else if(parts[0]==="guide")html=guideView();
-    else html=`${header()}<main class="container"><div class="empty"><h1>صفحه پیدا نشد</h1><a class="btn btn-primary" href="#/">بازگشت به خانه</a></div></main>${footer()}`;
+    else html=`${header()}<main class="container"><div class="empty panel empty-page">
+      <div class="not-found-code" dir="ltr">404</div>
+      <h1>صفحه پیدا نشد</h1><p>نشانی واردشده وجود ندارد یا جابه‌جا شده است.</p>
+      <a class="btn btn-primary" href="#/">${icon("home","icon icon-sm")} بازگشت به خانه</a></div></main>${footer()}`;
     $("#app").innerHTML=html;
     if(scroll)window.scrollTo({top:0,behavior:"instant"});
     tickCountdown();
