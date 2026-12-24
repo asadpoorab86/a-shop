@@ -25,7 +25,9 @@
 
   function goCatalog(patch) {
     if (patch) patch(S.catalog);
-    location.hash = A.catalogHash(S.catalog);
+    const next = A.catalogHash(S.catalog);
+    if (location.hash === next) A.refresh();
+    else location.hash = next;
   }
 
   const applyPrice = A.utils.debounce(() => {
@@ -326,8 +328,9 @@
         const inp = $("#search-input");
         const q = inp && inp.value ? inp.value.trim() : String(fd.get("q") || "").trim();
         S.catalog.q = q; clearSuggest();
-        location.hash = "#/catalog?q=" + encodeURIComponent(q);
-        A.refresh();
+        const next = "#/catalog?q=" + encodeURIComponent(q);
+        if (location.hash === next) A.refresh();
+        else location.hash = next;
       } else if (form.id === "coupon-form") {
         const code = String(fd.get("code") || "").trim().toUpperCase();
         const c = S.coupons.find((x) => x.code === code && x.isActive);

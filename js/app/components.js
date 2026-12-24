@@ -83,7 +83,7 @@
       </div>
       <nav class="hdr-nav" aria-label="دسته‌بندی‌ها"><div class="container"><div class="nav-row">
         <div class="mega">
-          <a class="nav-link strong ${active === "catalog" ? "active" : ""}" href="#/catalog">${icon("grid")} دسته‌بندی کالاها ${icon("chevron", "icon nav-chev")}</a>
+          <a class="nav-link strong ${active === "catalog" ? "active" : ""}" ${active === "catalog" ? 'aria-current="page"' : ""} href="#/catalog">${icon("grid")} دسته‌بندی کالاها ${icon("chevron", "icon nav-chev")}</a>
           <div class="mega-panel">
             <div class="mega-list">${S.categories.map((c) => `
               <a class="mega-item" href="#/catalog?cat=${c.id}">
@@ -156,14 +156,18 @@
 
   function mobileNav() {
     const hash = (location.hash || "#/");
+    const isHome = hash === "#/" || hash === "" || hash === "#";
+    const isCat = hash.startsWith("#/catalog");
+    const isCart = hash.startsWith("#/cart") || hash.startsWith("#/checkout");
+    const isAcc = hash.startsWith("#/account") || hash.startsWith("#/auth");
     return `
     <nav class="mobile-nav" aria-label="ناوبری اصلی">
-      <a href="#/" class="${hash === "#/" || hash === "" || hash === "#" ? "active" : ""}">${icon("home")}<span>خانه</span></a>
-      <a href="#/catalog" class="${hash.startsWith("#/catalog") ? "active" : ""}">${icon("grid")}<span>دسته‌بندی</span></a>
+      <a href="#/" class="${isHome ? "active" : ""}" ${isHome ? 'aria-current="page"' : ""}>${icon("home")}<span>خانه</span></a>
+      <a href="#/catalog" class="${isCat ? "active" : ""}" ${isCat ? 'aria-current="page"' : ""}>${icon("grid")}<span>دسته‌بندی</span></a>
       <a href="#/catalog?discount=1">${icon("bolt")}<span>شگفت‌انگیز</span></a>
-      <a href="#/cart" class="${hash.startsWith("#/cart") || hash.startsWith("#/checkout") ? "active" : ""}">${icon("cart")}<span>سبد</span>
+      <a href="#/cart" class="${isCart ? "active" : ""}" ${isCart ? 'aria-current="page"' : ""}>${icon("cart")}<span>سبد</span>
         ${A.cart.count() ? `<span class="badge">${faNum(A.cart.count())}</span>` : ""}</a>
-      <a href="${S.user ? "#/account" : "#/auth"}" class="${hash.startsWith("#/account") || hash.startsWith("#/auth") ? "active" : ""}">${icon("user")}<span>حساب من</span></a>
+      <a href="${S.user ? "#/account" : "#/auth"}" class="${isAcc ? "active" : ""}" ${isAcc ? 'aria-current="page"' : ""}>${icon("user")}<span>حساب من</span></a>
     </nav>
     <button class="to-top" data-action="scroll-top" aria-label="بازگشت به بالای صفحه">${icon("arrowUp")}</button>`;
   }
@@ -324,9 +328,9 @@
     <div class="ovl-backdrop ovl-backdrop-dark" data-action="close-overlay"></div>
     <div class="lightbox" role="dialog" aria-modal="true" aria-label="گالری تصاویر محصول">
       <button class="icon-btn lightbox-close" data-action="close-overlay" aria-label="بستن">${icon("x")}</button>
-      <button class="rail-btn lightbox-nav" data-action="lightbox-nav" data-dir="-1" aria-label="تصویر بعدی">${icon("chevronR")}</button>
+      <button class="rail-btn lightbox-nav" data-action="lightbox-nav" data-dir="-1" aria-label="تصویر قبلی">${icon("chevronR")}</button>
       <figure class="lightbox-stage">${visual(p, index)}</figure>
-      <button class="rail-btn lightbox-nav" data-action="lightbox-nav" data-dir="1" aria-label="تصویر قبلی">${icon("chevron")}</button>
+      <button class="rail-btn lightbox-nav" data-action="lightbox-nav" data-dir="1" aria-label="تصویر بعدی">${icon("chevron")}</button>
       <div class="lightbox-dots">${Array.from({ length: total }, (_, i) =>
         `<button class="${i === index ? "active" : ""}" data-action="lightbox-goto" data-index="${i}" aria-label="تصویر ${faNum(i + 1)}"></button>`).join("")}</div>
     </div>`;
