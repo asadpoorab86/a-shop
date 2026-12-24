@@ -39,7 +39,18 @@ sandbox.window = sandbox;
 sandbox.window.addEventListener = (type, fn) => { listeners["window:" + type] = fn; };
 sandbox.window.scrollTo = () => {};
 vm.createContext(sandbox);
-for (const f of ["js/config.js", "js/data.js", "js/api.js", "js/app.js"]) {
+const BUNDLE = [
+  "js/config.js", "js/data.js", "js/api.js",
+  "js/core/utils.js", "js/core/icons.js", "js/core/store.js", "js/core/dom.js", "js/core/router.js",
+  "js/data/visuals.js",
+  "js/app/components.js",
+  "js/app/features/backend.js", "js/app/features/cart.js",
+  "js/app/views/home.js", "js/app/views/catalog.js", "js/app/views/product.js", "js/app/views/cart.js",
+  "js/app/views/checkout.js", "js/app/views/success.js", "js/app/views/auth.js", "js/app/views/account.js",
+  "js/app/views/admin.js", "js/app/views/guide.js", "js/app/views/notfound.js",
+  "js/app/actions.js", "js/main.js"
+];
+for (const f of BUNDLE) {
   vm.runInContext(fs.readFileSync(path.join(root, f), "utf8"), sandbox, { filename: f });
 }
 await new Promise(r => setTimeout(r, 50));

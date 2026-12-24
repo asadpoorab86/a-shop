@@ -8,13 +8,18 @@ def check(cond, msg):
     print(("PASS " if cond else "FAIL ") + msg)
     if not cond: errors.append(msg)
 
-for f in ["index.html","css/styles.css","js/config.js","js/data.js","js/api.js","js/app.js",
+JS_FILES = sorted(
+    [ROOT/"js"/p for p in ["config.js","data.js","api.js"]] +
+    [p for p in (ROOT/"js").rglob("*.js") if p.name not in {"config.js","data.js","api.js"}]
+)
+
+for f in ["index.html","css/styles.css","js/config.js","js/data.js","js/api.js","js/main.js",
           "backend/schema.sql","backend/seed.sql","backend/README.md","README.md"]:
     check((ROOT/f).exists(), f"exists {f}")
 
-for f in ["js/config.js","js/data.js","js/api.js","js/app.js"]:
-    r = subprocess.run(["node","--check",str(ROOT/f)],capture_output=True,text=True)
-    check(r.returncode==0, f"node --check {f}")
+for f in JS_FILES:
+    r = subprocess.run(["node","--check",str(f)],capture_output=True,text=True)
+    check(r.returncode==0, f"node --check {f.relative_to(ROOT)}")
 
 data_js = (ROOT/"js/data.js").read_text(encoding="utf-8")
 data = json.loads(data_js.split("=",1)[1].rstrip().rstrip(";"))
